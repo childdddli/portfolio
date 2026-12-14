@@ -1,4 +1,6 @@
-/* Design playground panel. Visible only when html.playground is set. */
+/* Design playground panel. Visible only when html.playground is set.
+   Idea styles live in css/playground/<id>.css and must use html.pg-<id>
+   (not html.playground.pg-<id>) so ?pg= works with the panel closed. */
 
 .pg-panel {
   display: none;

@@ -1,3 +1,5 @@
+/* Idea modules key off html.pg-<id> only — not html.playground — so ?pg=hero
+   works with the panel closed. The panel itself is gated on html.playground. */
 (function () {
   'use strict';
 
