@@ -1,0 +1,102 @@
+/*
+ * Playground: case study reveal ("cases").
+ * Scoped to html.pg-cases plus .pgc, which js/playground/cases.js adds to the grid while active.
+ * Timing comes from custom properties the script sets on the grid.
+ */
+html.pg-cases .case-studies__grid.pgc {
+  --pgc-distance: 56px;
+  --pgc-card-dur: 800ms;
+  --pgc-text-delay: 700ms;
+  --pgc-tag-delay: 900ms;
+  --pgc-text-dur: 600ms;
+  --pgc-tag-step: 70ms;
+  --pgc-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html.pg-cases .pgc .case-card {
+  opacity: 0;
+  transform: translate3d(0, var(--pgc-distance), 0);
+  transition:
+    opacity var(--pgc-card-dur) ease-out,
+    transform var(--pgc-card-dur) var(--pgc-ease);
+}
+html.pg-cases .pgc .case-card.pgc-in {
+  opacity: 1;
+  transform: none;
+}
+
+html.pg-cases .pgc .case-card__title,
+html.pg-cases .pgc .case-card__signal {
+  opacity: 0;
+  translate: 0 14px;
+}
+html.pg-cases .pgc .case-card.pgc-in .case-card__title,
+html.pg-cases .pgc .case-card.pgc-in .case-card__signal {
+  opacity: 1;
+  translate: 0 0;
+}
+html.pg-cases .pgc .case-card.pgc-in .case-card__title {
+  transition:
+    color 0.3s,
+    opacity var(--pgc-text-dur) ease-out var(--pgc-text-delay),
+    translate var(--pgc-text-dur) var(--pgc-ease) var(--pgc-text-delay);
+}
+html.pg-cases .pgc .case-card.pgc-in .case-card__signal {
+  --pgc-i: 0;
+  transition:
+    color 0.8s,
+    background-color 0.8s,
+    opacity var(--pgc-text-dur) ease-out calc(var(--pgc-tag-delay) + var(--pgc-i) * var(--pgc-tag-step)),
+    translate var(--pgc-text-dur) var(--pgc-ease) calc(var(--pgc-tag-delay) + var(--pgc-i) * var(--pgc-tag-step));
+}
+html.pg-cases .pgc .case-card.pgc-in .case-card__signal:nth-child(2) { --pgc-i: 1; }
+html.pg-cases .pgc .case-card.pgc-in .case-card__signal:nth-child(3) { --pgc-i: 2; }
+html.pg-cases .pgc .case-card.pgc-in .case-card__signal:nth-child(4) { --pgc-i: 3; }
+
+/* Liquid styles: the frame starts empty; the SVG overlay draws the cover until it settles. */
+html.pg-cases .pgc--liquid .case-card:not(.pgc-done) .case-card__mock {
+  background: transparent;
+  box-shadow: none;
+}
+html.pg-cases .pgc--liquid .case-card:not(.pgc-done) .case-card__mock img {
+  opacity: 0;
+}
+html.pg-cases .pgc--liquid .case-card.pgc-done .case-card__mock {
+  transition: transform 0.3s ease, box-shadow 0.5s ease-out;
+}
+html.pg-cases .pgc-liquid-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Instant reset between replays. */
+html.pg-cases .pgc .case-card.pgc-reset,
+html.pg-cases .pgc .case-card.pgc-reset * {
+  transition: none !important;
+}
+
+html.pg-cases .pgc--reduced .case-card,
+html.pg-cases .pgc--reduced .case-card__title,
+html.pg-cases .pgc--reduced .case-card__signal {
+  opacity: 1 !important;
+  transform: none !important;
+  translate: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.pg-cases .pgc .case-card,
+  html.pg-cases .pgc .case-card__title,
+  html.pg-cases .pgc .case-card__signal {
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  html.pg-cases .pgc .case-card__mock img { opacity: 1 !important; }
+  html.pg-cases .pgc-liquid-svg { display: none; }
+}
