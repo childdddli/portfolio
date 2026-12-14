@@ -142,6 +142,21 @@
     return '';
   }
 
+  function selectOptionLabel(param, value) {
+    var opts = param.options || [];
+    for (var i = 0; i < opts.length; i++) {
+      if (String(opts[i].value) === String(value)) {
+        return opts[i].label != null ? String(opts[i].label) : String(opts[i].value);
+      }
+    }
+    return String(value);
+  }
+
+  function paramDisplay(param, value) {
+    if (param.type === 'select') return selectOptionLabel(param, value);
+    return String(value);
+  }
+
   function ensureParamDefaults(id) {
     var spec = ideas[id];
     if (!spec) return;
@@ -201,7 +216,7 @@
         valueEl.className = 'pg-param__value';
         var current = values[param.key] != null ? values[param.key] : defaultParamValue(param);
         head.textContent = param.label || param.key;
-        valueEl.textContent = String(current);
+        valueEl.textContent = paramDisplay(param, current);
         head.appendChild(valueEl);
         row.appendChild(head);
 
@@ -217,7 +232,8 @@
             control.appendChild(opt);
           }
           control.addEventListener('change', function () {
-            valueEl.textContent = control.value;
+            var selected = control.options[control.selectedIndex];
+            valueEl.textContent = selected ? selected.text : control.value;
             setParam(id, param.key, control.value);
           });
         } else {
