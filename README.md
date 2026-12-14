@@ -18,12 +18,13 @@
 6. **Impact** — 3-card grid for outcomes/metrics
 7. **Takeaway** — Full-width editorial pull quote
 
-## Compare designs
+## Design playground
 
-The current light layout is the default. An alternate **Ink** design — dark, serif, type-led index instead of pastel cards and blobs — is available without replacing the original.
+The live layout is unchanged. Add `?playground` to turn on a floating panel with one toggle per section idea (Hero, Case studies, About, Contact). The Product Shot section is not part of the playground.
 
-- Switcher: **Current** / **Ink** in the bottom-right corner of every page
-- URL: add `?design=editorial` (Ink) or `?design=default` (current). The choice is remembered in `localStorage`.
+- Mode is remembered in `localStorage` (`?playground=0` turns it off)
+- Active ideas also sync to `?pg=hero,cases`
+- Each idea is a pair of files: `js/playground/<id>.js` + `css/playground/<id>.css`
 
 ## Run locally
 
@@ -56,9 +57,13 @@ Then visit `http://localhost:8000`.
 ├── case-study-3.html    # Case study page 3
 ├── css/
 │   ├── styles.css       # Global + home styles
-│   └── case-study.css   # Case study page sections
+│   ├── case-study.css   # Case study page sections
+│   ├── playground.css   # Playground panel
+│   └── playground/      # Per-idea CSS (hero, cases, about, contact)
 ├── js/
 │   ├── main.js          # Header scroll behavior
-│   └── case-study.js    # Key decisions accordion
+│   ├── case-study.js    # Key decisions accordion
+│   ├── playground.js    # Playground host + panel
+│   └── playground/      # Per-idea JS
 └── images/              # Project and bento images
 ```
