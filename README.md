@@ -18,6 +18,13 @@
 6. **Impact** — 3-card grid for outcomes/metrics
 7. **Takeaway** — Full-width editorial pull quote
 
+## Compare designs
+
+The current light layout is the default. An alternate **Ink** design — dark, serif, type-led index instead of pastel cards and blobs — is available without replacing the original.
+
+- Switcher: **Current** / **Ink** in the bottom-right corner of every page
+- URL: add `?design=editorial` (Ink) or `?design=default` (current). The choice is remembered in `localStorage`.
+
 ## Run locally
 
 Open `index.html` in a browser, or use a simple server:
