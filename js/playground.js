@@ -335,6 +335,18 @@
     document.body.appendChild(panelEl);
   }
 
+  function deferInit(fn) {
+    var run = function () {
+      if (typeof queueMicrotask === 'function') queueMicrotask(fn);
+      else setTimeout(fn, 0);
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', run);
+    } else {
+      run();
+    }
+  }
+
   function register(spec) {
     if (!spec || !spec.id) return;
     var id = spec.id;
@@ -343,8 +355,13 @@
     if (!IDEA_LABELS[id]) IDEA_LABELS[id] = spec.label || id;
     ensureParamDefaults(id);
     if (document.documentElement.classList.contains('pg-' + id)) {
-      if (typeof spec.onToggle === 'function') spec.onToggle(true);
-      replayParams(id);
+      // Defer so the module can finish its own setup after register() returns.
+      deferInit(function () {
+        if (ideas[id] !== spec) return;
+        if (!document.documentElement.classList.contains('pg-' + id)) return;
+        if (typeof spec.onToggle === 'function') spec.onToggle(true);
+        replayParams(id);
+      });
     }
     if (bodyEl && !bodyEl.querySelector('[data-pg-id="' + id + '"]')) {
       bodyEl.appendChild(buildIdeaRow(id));
