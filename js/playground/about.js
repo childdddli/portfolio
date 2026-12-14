@@ -72,7 +72,7 @@
 
   // Low-res metaball field, thresholded and upscaled: the same liquid edge the hero blobs have.
   function metaballs(b, ctx, w, h, balls, c, alpha) {
-    var res = clamp(Math.round(w * b.dpr / 2.2), 32, 120);
+    var res = clamp(Math.round(w * b.dpr / 1.5), 32, balls.length > 30 ? 120 : 170);
     if (!b.off || b.off.width !== res) {
       b.off = document.createElement('canvas');
       b.off.width = b.off.height = res;
@@ -103,7 +103,7 @@
           var dy = py - by[k];
           f += br[k] / (dx * dx + dy * dy + 0.001);
         }
-        var t = clamp((f - 0.88) / 0.24, 0, 1);
+        var t = clamp((f - 0.93) / 0.14, 0, 1);
         d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
         d[i + 3] = t * t * (3 - 2 * t) * a255;
         i += 4;
