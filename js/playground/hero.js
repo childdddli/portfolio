@@ -54,9 +54,10 @@
     return;
   }
 
-  // Mirrors js/main.js so the live look is unchanged.
+  // Same model as js/main.js, drawn 20% smaller on desktop where the blobs are interactive.
   var ACCENT_RGB = [[235, 0, 255], [0, 41, 255], [0, 133, 255], [0, 255, 255]];
   var BLOB_ALPHA = 0.28;
+  var DESKTOP_RADIUS_SCALE = 0.8;
   var MIN_RADIUS_PX = 80;
   var MAX_RADIUS_PX = 240;
   var MIN_RADIUS_FRAC = 0.12;
@@ -196,7 +197,8 @@
   function blobRadiusForViewport(w, h) {
     var side = Math.min(w, h);
     var r = side * rand(MIN_RADIUS_FRAC, MAX_RADIUS_FRAC);
-    return Math.max(MIN_RADIUS_PX, Math.min(MAX_RADIUS_PX, r));
+    r = Math.max(MIN_RADIUS_PX, Math.min(MAX_RADIUS_PX, r));
+    return r * DESKTOP_RADIUS_SCALE;
   }
 
   function pickNextWaypoint(blob, now) {
