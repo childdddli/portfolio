@@ -68,17 +68,20 @@
     coverHeld = !collapsing && revealed >= 4;
   }
 
-  function showCover(source) {
+  function showCover(source, href) {
     if (!coverLink || !coverImg) return;
     if (!source) {
       coverLink.hidden = true;
       coverImg.removeAttribute('src');
       coverImg.alt = '';
+      coverLink.removeAttribute('href');
       visual.classList.remove('is-cover');
       return;
     }
     if (coverImg.src !== source.src) coverImg.src = source.src;
     coverImg.alt = source.alt || '';
+    if (href) coverLink.setAttribute('href', href);
+    else coverLink.removeAttribute('href');
     coverLink.hidden = false;
     visual.classList.add('is-cover');
   }
@@ -107,7 +110,9 @@
     for (var i = 0; i < slots.length; i++) {
       if (slots[i].classList.contains('is-open')) open = slots[i];
     }
-    if (coverHeld && open) showCover(sourceOf(open));
+    var link = open && open.querySelector('a.case-study__hit');
+    var href = link ? link.getAttribute('href') : '';
+    if (coverHeld && open) showCover(sourceOf(open), href);
     else showCover(null);
     syncBlob();
   }
