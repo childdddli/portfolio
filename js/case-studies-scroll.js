@@ -64,7 +64,8 @@
 
     var index = Math.floor(units);
     var local = units - index;
-    var reveal = clamp(local / REVEAL_END, 0, 1);
+    /* The first study arrives already open so the section never lands on a bare title. */
+    var reveal = index === 0 ? 1 : clamp(local / REVEAL_END, 0, 1);
     var fold = clamp((local - FOLD_START) / (1 - FOLD_START), 0, 1);
 
     rows.forEach(function (row, i) {

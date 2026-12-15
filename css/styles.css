@@ -298,7 +298,7 @@ body:not(.page-case-study) .hero .hero__cta:visited {
 
 /* --- Case Studies: sticky scroll list --- */
 .case-studies {
-  --case-studies-max: 1600px;
+  --case-studies-max: 1320px;
   max-width: none;
   margin: 0;
   width: 100%;
@@ -407,17 +407,26 @@ a.case-study__hit:focus-visible {
 .case-study__main {
   display: block;
   min-width: 0;
-  padding-left: calc(var(--fold) * 2.4rem);
+  padding-left: calc(var(--fold) * 3rem);
   padding-right: 4rem;
 }
 .case-study__title {
+  --title-size: clamp(1.25rem, 1.45vw, 1.75rem);
+  --title-focus: clamp(2rem, 3.4vw, var(--text-h3));
   font-family: var(--font-title);
-  font-size: clamp(1.25rem, 1.45vw, 1.75rem);
+  font-size: var(--title-size);
   font-weight: 400;
   line-height: 1.35;
-  max-width: 24em;
+  max-width: min(24em, 100%);
   margin: 0;
   color: var(--color-text);
+  transition: font-size 0.35s ease;
+}
+/* Focused study: header-sized title that shrinks back as the row collapses. */
+.case-study.is-open .case-study__title {
+  font-size: calc(var(--title-size) + (var(--title-focus) - var(--title-size)) * (1 - var(--fold)));
+  line-height: calc(1.35 - 0.2 * (1 - var(--fold)));
+  max-width: min(14em, 50%);
 }
 .case-study__signals {
   display: flex;
