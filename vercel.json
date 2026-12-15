@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    { "source": "/case-study-1.html", "destination": "/work/risk-scoring", "permanent": true },
+    { "source": "/case-study-1", "destination": "/work/risk-scoring", "permanent": true },
+    { "source": "/case-study-2.html", "destination": "/work/vendor-questionnaires", "permanent": true },
+    { "source": "/case-study-2", "destination": "/work/vendor-questionnaires", "permanent": true },
+    { "source": "/case-study-3.html", "destination": "/work/living-trip", "permanent": true },
+    { "source": "/case-study-3", "destination": "/work/living-trip", "permanent": true }
+  ]
+}
