@@ -1,7 +1,8 @@
 /* Playground idea: liquid hero blobs.
    While html.pg-hero is set, the hero blobs are redrawn here (same SVGs, colors,
    sizing and drift as js/main.js) so they can pop into droplets when the cursor
-   hits them (or on tap) and gather back like water. */
+   hits them and gather back like water.
+   Below 1024px the original floating blobs stay; skim and burst are desktop only. */
 (function () {
   'use strict';
 
@@ -79,6 +80,7 @@
   var TAP_MAX_MS = 500;
 
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var mobileLayout = window.matchMedia('(max-width: 64rem)');
 
   var shapes = [];
   var shapesPromise = null;
@@ -754,15 +756,18 @@
     setTimeout(function () { if (!running) teardown(); }, 450);
   }
 
-  // Reduced motion leaves the original, non-interactive blobs in place.
+  // Reduced motion and viewports under 1024px leave the original floating blobs.
   function sync() {
-    if (root.classList.contains(ACTIVE_CLASS) && !reducedMotion.matches) start();
+    var interactive = root.classList.contains(ACTIVE_CLASS) && !reducedMotion.matches && !mobileLayout.matches;
+    if (interactive) start();
     else stop();
   }
 
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['class'] });
   if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', sync);
   else if (reducedMotion.addListener) reducedMotion.addListener(sync);
+  if (mobileLayout.addEventListener) mobileLayout.addEventListener('change', sync);
+  else if (mobileLayout.addListener) mobileLayout.addListener(sync);
   // Registered last: the host calls onToggle(true) synchronously when active.
   registerSpec();
   sync();
