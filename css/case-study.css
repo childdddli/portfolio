@@ -381,22 +381,47 @@
   grid-template-columns: 1fr;
   gap: var(--cs-case-box-gap);
 }
-.cs-progress-item {
+.cs-progress-merged {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
+.cs-progress-merged__labels {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
 .cs-progress-item__head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  gap: 1rem;
 }
 .cs-progress-item__label {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
   font-family: var(--font-sans);
   font-size: var(--text-h5);
   line-height: 1.1em;
   font-weight: 500;
   color: var(--color-text);
+}
+.cs-progress-swatch {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.cs-progress-swatch--standard {
+  background: var(--color-accent-1-solid);
+}
+.cs-progress-swatch--amplifier {
+  background: var(--color-accent-2-solid);
+}
+.cs-progress-swatch--custom {
+  background: var(--color-accent-3-solid);
 }
 .cs-progress-item__pct {
   font-family: var(--font-subtitle);
@@ -404,35 +429,38 @@
   line-height: 1.1em;
   font-weight: 500;
   color: var(--color-text-muted);
+  flex-shrink: 0;
 }
-.cs-progress-item__bar {
+.cs-progress-merged__bar {
+  display: flex;
   height: 0.5rem;
   background: var(--color-border);
   border-radius: var(--radius);
   overflow: hidden;
 }
-.cs-progress-item__fill {
+.cs-progress-merged__seg {
   width: 0%;
   height: 100%;
-  border-radius: var(--radius);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--cs-page-accent-solid, var(--color-accent)) 10%, transparent),
-    color-mix(in srgb, var(--cs-page-accent-solid, var(--color-accent)) 80%, transparent)
-  );
+  flex: 0 0 auto;
   transition: width 0.9s cubic-bezier(0.33, 1, 0.68, 1);
 }
-.cs-context__stats--bars .cs-progress-item:nth-child(1) .cs-progress-item__fill {
+.cs-progress-merged__seg--standard {
+  background: var(--color-accent-1-solid);
   transition-delay: 0s;
 }
-.cs-context__stats--bars .cs-progress-item:nth-child(2) .cs-progress-item__fill {
+.cs-progress-merged__seg--amplifier {
+  background: var(--color-accent-2-solid);
   transition-delay: 0.08s;
 }
-.cs-context__stats--bars .cs-progress-item:nth-child(3) .cs-progress-item__fill {
+.cs-progress-merged__seg--custom {
+  background: var(--color-accent-3-solid);
   transition-delay: 0.16s;
 }
+.cs-progress-merged__seg + .cs-progress-merged__seg {
+  box-shadow: -2px 0 0 var(--color-bg);
+}
 @media (prefers-reduced-motion: reduce) {
-  .cs-progress-item__fill {
+  .cs-progress-merged__seg {
     transition-duration: 0.01ms;
     transition-delay: 0s;
   }
