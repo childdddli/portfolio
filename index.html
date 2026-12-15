@@ -57,61 +57,52 @@
           <span class="section-header__title-line">Real constraints.</span>
         </h2>
       </div>
-      <div class="case-studies__grid">
-        <article class="case-card">
-          <a href="case-study-1.html" class="case-card__link">
-            <div class="case-card__media">
-              <div class="case-card__mock">
-                <img src="images/case-study/project-1.png" alt="Risk Scoring System project" />
-                <span class="placeholder">Project 1</span>
+      <div class="case-studies__track">
+        <div class="case-studies__stage">
+          <ol class="case-studies__list">
+            <li class="case-study is-open" data-slot="1" data-revealed="1">
+              <a class="case-study__hit" href="case-study-1.html">
+                <h3 class="case-study__title">Designing a Flexible Risk Scoring System for Compliance Teams</h3>
+                <p class="case-study__description"></p>
+                <div class="case-study__signals">
+                  <span class="case-study__signal">Enterprise Systems</span>
+                  <span class="case-study__signal">Risk Modeling</span>
+                  <span class="case-study__signal">Platform UX</span>
+                </div>
+              </a>
+              <img class="case-study__source" src="images/case-study/project-1.png" alt="Risk Scoring System project" hidden>
+            </li>
+            <li class="case-study is-waiting" data-slot="2">
+              <div class="case-study__hit" aria-hidden="true">
+                <h3 class="case-study__title"></h3>
+                <p class="case-study__description"></p>
+                <div class="case-study__signals"></div>
               </div>
-            </div>
-            <div class="case-card__content">
-              <h3 class="case-card__title">Designing a Flexible Risk Scoring System for Compliance Teams</h3>
-              <div class="case-card__signals">
-                <span class="case-card__signal">Enterprise Systems</span>
-                <span class="case-card__signal">Risk Modeling</span>
-                <span class="case-card__signal">Platform UX</span>
+            </li>
+            <li class="case-study is-waiting" data-slot="3">
+              <div class="case-study__hit" aria-hidden="true">
+                <h3 class="case-study__title"></h3>
+                <p class="case-study__description"></p>
+                <div class="case-study__signals"></div>
               </div>
-            </div>
-          </a>
-        </article>
-        <article class="case-card">
-          <a href="case-study-2.html" class="case-card__link">
-            <div class="case-card__media">
-              <div class="case-card__mock">
-                <img src="images/case-study/project-2.png?v=2" alt="AI-Augmented Vendor Questionnaires project" />
-                <span class="placeholder">Project 2</span>
+            </li>
+            <li class="case-study is-waiting" data-slot="4">
+              <div class="case-study__hit" aria-hidden="true">
+                <h3 class="case-study__title"></h3>
+                <p class="case-study__description"></p>
+                <div class="case-study__signals"></div>
               </div>
+            </li>
+          </ol>
+          <div class="case-studies__visual">
+            <a class="case-studies__cover-link" href="case-study-1.html" tabindex="-1" hidden>
+              <img alt="">
+            </a>
+            <div class="case-studies__blob" aria-hidden="true">
+              <img class="case-studies__blob-img" alt="">
             </div>
-            <div class="case-card__content">
-              <h3 class="case-card__title">Designing AI-Augmented Vendor Questionnaires</h3>
-              <div class="case-card__signals">
-                <span class="case-card__signal">AI Collaboration</span>
-                <span class="case-card__signal">Compliance Workflow</span>
-                <span class="case-card__signal">Enterprise UX</span>
-              </div>
-            </div>
-          </a>
-        </article>
-        <article class="case-card">
-          <a href="case-study-3.html" class="case-card__link">
-            <div class="case-card__media">
-              <div class="case-card__mock">
-                <img src="images/case-study-3/cover-6.png?v=2" alt="Designing a trip as a living object" />
-                <span class="placeholder">Project 3</span>
-              </div>
-            </div>
-            <div class="case-card__content">
-              <h3 class="case-card__title">Designing a Trip as a Living Object, Not a Booking Flow</h3>
-              <div class="case-card__signals">
-                <span class="case-card__signal">AI Interaction</span>
-                <span class="case-card__signal">Product Systems</span>
-                <span class="case-card__signal">0-to-1 Design</span>
-              </div>
-            </div>
-          </a>
-        </article>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -242,6 +233,7 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/case-studies-scroll.js"></script>
   <script src="js/playground.js"></script>
 </body>
 </html>
