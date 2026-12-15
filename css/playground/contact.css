@@ -1,0 +1,45 @@
+/* Playground: Contact blobs spread across the full viewport.
+   The blobs live in .site-footer__spheres, which rises 12rem behind Contact.
+   On the live site that layer is capped at min(100vw, 1600px + 10rem) with
+   overflow: hidden, so on wide screens the blobs are cut off in a hard box.
+   Contact text/buttons are untouched. */
+
+html.pg-contact {
+  --pg-contact-spread-px: calc(var(--pg-contact-spread, 30) * 0.15vw);
+  --pg-contact-scale-f: calc(var(--pg-contact-scale, 100) / 100);
+}
+
+/* Full viewport width; overflow: hidden stays so the bottom bleed adds no
+   page scroll and the side bleed is trimmed at the viewport edge. */
+html.pg-contact .site-footer__spheres {
+  left: 0;
+  right: 0;
+  width: auto;
+  transform: none;
+}
+
+/* Unitless base sizes mirror styles.css; above the old 1760px cap they grow
+   with the viewport so the composition keeps its density. */
+html.pg-contact .site-footer__sphere {
+  --pg-contact-size: calc(var(--pg-contact-base) * max(1px, 100vw / 1760) * var(--pg-contact-scale-f));
+  width: var(--pg-contact-size);
+  height: var(--pg-contact-size);
+  translate: calc(var(--pg-contact-dir) * var(--pg-contact-spread-px)) 0;
+}
+
+html.pg-contact .site-footer__sphere:nth-child(1) { --pg-contact-base: 280; --pg-contact-dir: -1; }
+html.pg-contact .site-footer__sphere:nth-child(2) { --pg-contact-base: 540; --pg-contact-dir: 1; }
+html.pg-contact .site-footer__sphere:nth-child(3) { --pg-contact-base: 240; --pg-contact-dir: 0.5; }
+html.pg-contact .site-footer__sphere:nth-child(4) { --pg-contact-base: 480; --pg-contact-dir: -1; }
+
+@media (max-width: 64rem) {
+  html.pg-contact.pg-contact-mobile .site-footer__spheres {
+    display: block;
+    top: -5rem;
+  }
+
+  html.pg-contact.pg-contact-mobile .site-footer__sphere {
+    width: calc(var(--pg-contact-size) * 0.4);
+    height: calc(var(--pg-contact-size) * 0.4);
+  }
+}
