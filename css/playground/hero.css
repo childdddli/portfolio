@@ -29,6 +29,8 @@ html.pg-hero .pg-hero__goo {
   width: calc(100% + 2 * var(--pg-hero-pad, 0px));
   height: calc(100% + 2 * var(--pg-hero-pad, 0px));
   filter: url(#pg-hero-goo);
+  /* JS drives opacity per frame to crossfade with the base layer. */
+  transition: none;
 }
 html.pg-hero .hero.pg-hero--on .pg-hero__goo {
   opacity: var(--pg-hero-blob-alpha, 0.28);

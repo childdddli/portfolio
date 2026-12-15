@@ -13,7 +13,7 @@
   /* Live for every visitor (no query needed). Cases stay off. Panel can still toggle any idea off. */
   var LIVE_ON = { hero: true, about: true, contact: true };
   var LIVE_PARAMS = {
-    hero: { droplets: 4, regather: 1.8, goo: 25, hitRadius: 80 },
+    hero: { effect: 'skim', droplets: 4, regather: 1.8, goo: 25, hitRadius: 80 },
     about: { concept: 'hybrid', trigger: 'hover' }
   };
   var MODE_KEY = 'portfolio-playground';
