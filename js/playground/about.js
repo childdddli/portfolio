@@ -10,7 +10,7 @@
   var TAU = Math.PI * 2;
   var GOLDEN = 2.39996;
 
-  var state = { concept: 'hybrid', shape: 'active', speed: 100, intensity: 60, trigger: 'auto' };
+  var state = { concept: 'hybrid', shape: 'active', speed: 100, intensity: 60, trigger: 'hover' };
   var boxes = [];
   var active = false;
   var visible = true;
