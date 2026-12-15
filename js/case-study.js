@@ -55,16 +55,11 @@
       el.classList.add('cs-mark', 'cs-mark--word');
     });
     var prose = [
-      '.cs-context__lead',
+      '.cs-context__lead-row > .cs-context__lead',
       '.cs-context__lead-row > p',
-      '.cs-context__intro-p',
-      '.cs-context__quote > p',
-      '.cs-context__problems-intro',
-      '.cs-role__body > p:not(.cs-role__collaborators)',
-      '.challenge-card > p',
-      '.cs-challenges .cs-impact__label',
-      '.cs-decision__body-inner > p',
-      '.cs-reflection__body > p'
+      '.cs-context__body > .cs-context__intro-p',
+      '.cs-role__body > p:first-of-type',
+      '.cs-outcome > .cs-inner > .cs-context__intro-p'
     ].join(', ');
     document.querySelectorAll(prose).forEach(wrapLastSentence);
   }
@@ -90,17 +85,33 @@
     var sectionRect = item.section.getBoundingClientRect();
     var word = item.mark.classList.contains('cs-mark--word');
     var i = item.lineIndex;
-    var rotate = word ? -4 : (i % 2 === 0 ? -1.6 : 1.8);
-    var yShift = word ? -rect.height * 0.08 : rect.height * 0.1 + (i % 2 ? 3 : 0);
-    var xPad = word ? Math.max(6, rect.width * 0.1) : Math.max(4, rect.width * 0.03);
-    var width = rect.width + xPad * 2;
-    var height = word ? rect.height * 1.05 : Math.max(rect.height * 0.62, 10);
+    var width;
+    var height;
+    var top;
+    var left;
+    if (word) {
+      width = rect.width * 1.12;
+      height = rect.height * 0.9;
+      /* Brush art sits slightly high and right of its box; nudge so the stroke centers on the word. */
+      top = rect.top - sectionRect.top + (rect.height - height) / 2 + height * 0.055;
+      left = rect.left - sectionRect.left + (rect.width - width) / 2 - width * 0.013;
+      item.marker.style.transformOrigin = 'center center';
+      item.marker.style.transform = 'none';
+    } else {
+      var yShift = rect.height * 0.1 + (i % 2 ? 3 : 0);
+      var xPad = Math.max(4, rect.width * 0.03);
+      width = rect.width + xPad * 2;
+      height = Math.max(rect.height * 0.62, 10);
+      top = rect.top - sectionRect.top + yShift;
+      left = rect.left - sectionRect.left - xPad;
+      item.marker.style.transformOrigin = 'left center';
+      item.marker.style.transform = 'rotate(' + (i % 2 === 0 ? -1.6 : 1.8) + 'deg)';
+    }
     item.marker.style.visibility = '';
-    item.marker.style.top = (rect.top - sectionRect.top + yShift) + 'px';
-    item.marker.style.left = (rect.left - sectionRect.left - xPad) + 'px';
+    item.marker.style.top = top + 'px';
+    item.marker.style.left = left + 'px';
     item.marker.style.width = width + 'px';
     item.marker.style.height = height + 'px';
-    item.marker.style.transform = 'rotate(' + rotate + 'deg)';
   }
 
   function placeMarkers(section) {

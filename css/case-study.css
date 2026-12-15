@@ -1537,8 +1537,8 @@
   );
 }
 
-/* Highlight marker: accent word + one sentence per paragraph.
-   Ink turns to the case accent, then a 10% brush draws across in 1.2s. */
+/* Highlight marker: heading accent word, centered, plus one sentence
+   in each section's main paragraph. A 10% brush draws across in 1.2s. */
 .page-case-study {
   --cs-mark-ink: color-mix(in srgb, var(--color-accent) 80%, transparent);
 }
