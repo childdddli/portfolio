@@ -514,6 +514,10 @@
 .page-case-study--1 .section-heading__accent {
   color: color-mix(in srgb, var(--color-accent-1-solid) 80%, transparent);
 }
+/* Case study 2: heading accents use project accent 2 @ 0.8 */
+.page-case-study--2 .section-heading__accent {
+  color: color-mix(in srgb, var(--color-accent-2-solid) 80%, transparent);
+}
 /* Case study 3: heading accents use project accent 3 @ 0.8 */
 .page-case-study--3 .section-heading__accent {
   color: color-mix(in srgb, var(--color-accent-3-solid) 80%, transparent);
@@ -1531,4 +1535,62 @@
     var(--cs-page-accent-solid, var(--color-accent)) 80%,
     transparent
   );
+}
+
+/* Highlight marker: accent word + one sentence per paragraph.
+   Ink turns to the case accent, then a 10% brush draws across in 1.2s. */
+.page-case-study {
+  --cs-mark-ink: color-mix(in srgb, var(--color-accent) 80%, transparent);
+}
+.page-case-study--1 {
+  --cs-mark-ink: color-mix(in srgb, var(--color-accent-1-solid) 80%, transparent);
+}
+.page-case-study--2 {
+  --cs-mark-ink: color-mix(in srgb, var(--color-accent-2-solid) 80%, transparent);
+}
+.page-case-study--3 {
+  --cs-mark-ink: color-mix(in srgb, var(--color-accent-3-solid) 80%, transparent);
+}
+.cs-mark:not(.section-heading__accent) {
+  color: inherit;
+  transition: color 0.28s ease;
+}
+.cs-section--in-view .cs-mark:not(.section-heading__accent) {
+  color: var(--cs-mark-ink);
+}
+.cs-marker {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  transform-origin: left center;
+}
+.cs-marker__stroke {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: color-mix(in srgb, var(--cs-page-accent-solid, var(--color-accent)) 10%, transparent);
+  -webkit-mask-image: url("../images/markers/highlight-brush.png");
+  mask-image: url("../images/markers/highlight-brush.png");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-position: center;
+  mask-position: center;
+  clip-path: inset(0 100% 0 0);
+}
+.cs-marker.is-drawing .cs-marker__stroke {
+  animation: cs-marker-draw 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) 0.28s forwards;
+}
+@keyframes cs-marker-draw {
+  to { clip-path: inset(0 0 0 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-mark:not(.section-heading__accent) {
+    transition: none;
+  }
+  .cs-marker.is-drawing .cs-marker__stroke {
+    animation: none;
+    clip-path: inset(0 0 0 0);
+  }
 }
