@@ -10,10 +10,10 @@
   var root = document.documentElement;
 
   var params = {
-    droplets: 8,
-    regather: 1,
-    goo: 18,
-    hitRadius: 8
+    droplets: 4,
+    regather: 1.8,
+    goo: 25,
+    hitRadius: 80
   };
 
   var spec = {
