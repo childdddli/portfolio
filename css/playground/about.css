@@ -20,7 +20,8 @@ html.pg-about .pg-about__canvas {
   pointer-events: none;
 }
 /* Morph draws the card itself, so the static tint steps aside. */
-html.pg-about[data-pg-about-concept="morph"] .about__specialty-box {
+html.pg-about[data-pg-about-concept="morph"] .about__specialty-box,
+html.pg-about[data-pg-about-concept="hybrid"] .about__specialty-box {
   background: transparent;
 }
 html.pg-about[data-pg-about-trigger="hover"] .about__specialty-box {

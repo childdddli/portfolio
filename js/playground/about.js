@@ -4,12 +4,13 @@
   var root = document.documentElement;
   var reduceMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var RGB = [[235, 0, 255], [0, 41, 255], [0, 133, 255]];
-  var CONCEPTS = ['goo', 'modular', 'field', 'morph'];
+  var CONCEPTS = ['hybrid', 'goo', 'modular', 'field', 'morph'];
+  var SHAPES = ['active', 'rest'];
   var TRIGGERS = ['auto', 'scroll', 'hover'];
   var TAU = Math.PI * 2;
   var GOLDEN = 2.39996;
 
-  var state = { concept: 'goo', speed: 100, intensity: 60, trigger: 'auto' };
+  var state = { concept: 'hybrid', shape: 'active', speed: 100, intensity: 60, trigger: 'auto' };
   var boxes = [];
   var active = false;
   var visible = true;
@@ -257,9 +258,11 @@
     var ox = b.px * w * depth;
     var oy = b.py * h * depth;
 
-    ctx.fillStyle = rgba(RGB[1], 0.28);
-    polarPath(ctx, cx - ox * 0.05, cy - oy * 0.05, function (a) { return blobR(a, w * 0.33, 0.14, T, 1); });
-    ctx.fill();
+    if (state.concept !== 'hybrid') {
+      ctx.fillStyle = rgba(RGB[1], 0.28);
+      polarPath(ctx, cx - ox * 0.05, cy - oy * 0.05, function (a) { return blobR(a, w * 0.33, 0.14, T, 1); });
+      ctx.fill();
+    }
 
     var cw = w * 0.52;
     var ch = h * 0.36;
@@ -474,19 +477,41 @@
 
   /* ---------- concept: morph (the card itself turns liquid) ---------- */
 
-  function morphCard(ctx, w, h, p, c, rb) {
+  // Per-block blob the card melts into: four even lobes, a lean toward the cursor, drifting harmonics.
+  function blobShape(b, w, k) {
+    if (b.idx === 0) {
+      var rot = T * 0.15;
+      return function (a) {
+        return w * 0.37 * (1 + 0.12 * (0.5 + k) * Math.cos(4 * (a - rot)) + 0.03 * Math.sin(3 * a + T * 1.4));
+      };
+    }
+    if (b.idx === 1) {
+      var ap = Math.atan2(b.py, b.px);
+      var m = clamp(Math.sqrt(b.px * b.px + b.py * b.py) * 1.6, 0, 1);
+      return function (a) {
+        var lean = Math.pow(Math.max(0, Math.cos(a - ap)), 3) * m;
+        return w * 0.35 * (1 + 0.035 * Math.sin(3 * a + T)) + w * 0.13 * (0.4 + 0.6 * k) * lean;
+      };
+    }
+    var amp = 0.1 * (0.5 + k);
+    return function (a) { return blobR(a, w * 0.36, amp, T, 0.3); };
+  }
+
+  function shapeMix(pe) { return state.shape === 'rest' ? 1 - pe : pe; }
+
+  function morphCard(b, ctx, w, h, pe, k) {
     var half = w / 2;
-    ctx.fillStyle = rgba(c, 0.2);
-    polarPath(ctx, w / 2, h / 2, function (a) { return lerp(squircleR(a, half), rb(a), p); }, 128);
+    var rb = blobShape(b, w, k);
+    var m = shapeMix(pe);
+    ctx.fillStyle = rgba(RGB[b.idx], 0.2);
+    polarPath(ctx, w / 2, h / 2, function (a) { return lerp(squircleR(a, half), rb(a), m); }, 128);
     ctx.fill();
+    return m;
   }
 
   function morphSystem(b, ctx, w, h, p, k) {
     var pe = ease(p);
-    var rot = T * 0.15;
-    morphCard(ctx, w, h, pe, RGB[0], function (a) {
-      return w * 0.37 * (1 + 0.12 * (0.5 + k) * Math.cos(4 * (a - rot)) + 0.03 * Math.sin(3 * a + T * 1.4));
-    });
+    morphCard(b, ctx, w, h, pe, k);
     var sp = w * 0.17;
     var sz = w * 0.09;
     ctx.fillStyle = rgba(RGB[0], 0.55);
@@ -503,12 +528,7 @@
 
   function morphExperience(b, ctx, w, h, p, k) {
     var pe = ease(p);
-    var ap = Math.atan2(b.py, b.px);
-    var m = clamp(Math.sqrt(b.px * b.px + b.py * b.py) * 1.6, 0, 1);
-    morphCard(ctx, w, h, pe, RGB[1], function (a) {
-      var lean = Math.pow(Math.max(0, Math.cos(a - ap)), 3) * m;
-      return w * 0.35 * (1 + 0.035 * Math.sin(3 * a + T)) + w * 0.13 * (0.4 + 0.6 * k) * lean;
-    });
+    morphCard(b, ctx, w, h, pe, k);
     var hx = w / 2 + b.px * w * 0.22 * pe;
     var hy = h / 2 + b.py * h * 0.22 * pe;
     ctx.fillStyle = rgba(RGB[1], 0.5);
@@ -525,7 +545,7 @@
   function morphGenerative(b, ctx, w, h, p, k) {
     var pe = ease(p);
     var amp = 0.1 * (0.5 + k);
-    morphCard(ctx, w, h, pe, RGB[2], function (a) { return blobR(a, w * 0.36, amp, T, 0.3); });
+    morphCard(b, ctx, w, h, pe, k);
     var layers = [[0.6, 0.35, 2.1], [0.32, 0.6, 4.7]];
     for (var i = 0; i < layers.length; i++) {
       var L = layers[i];
@@ -537,7 +557,37 @@
     }
   }
 
+  /* ---------- concept: hybrid (card morph shell, assemble + depth content) ---------- */
+
+  var MODULAR = [modSystem, modExperience, modGenerative];
+  // Content inset while the card is a blob; the tree's wide canopy needs the most room.
+  var HYBRID_FIT = [[0.72, 0.5], [0.8, 0.5], [0.6, 0.44]];
+
+  function hybrid(b, ctx, w, h, p, k, dt) {
+    var m = morphCard(b, ctx, w, h, ease(p), k);
+    // On hover the blocks rest fully assembled and replay the build each time they are entered.
+    var cp = p;
+    if (state.trigger === 'hover') {
+      var on = b.hover || b.tap;
+      if (on && !b.replayOn) b.replay = 0;
+      b.replayOn = on;
+      b.replay = Math.min(1, (b.replay == null ? 1 : b.replay) + dt * 0.7);
+      cp = b.replay;
+    }
+    var fit = HYBRID_FIT[b.idx];
+    ctx.save();
+    ctx.clip();
+    var s = lerp(1, fit[0], m);
+    var oy = lerp(h / 2, h * fit[1], m);
+    ctx.translate(w / 2, h / 2);
+    ctx.scale(s, s);
+    ctx.translate(-w / 2, -oy);
+    MODULAR[b.idx](b, ctx, w, h, cp, k, dt);
+    ctx.restore();
+  }
+
   var RENDER = {
+    hybrid: [hybrid, hybrid, hybrid],
     goo: [gooSystem, gooExperience, gooGenerative],
     modular: [modSystem, modExperience, modGenerative],
     field: [fieldSystem, fieldExperience, fieldGenerative],
@@ -628,7 +678,7 @@
     var ctx = b.ctx;
     ctx.setTransform(b.dpr, 0, 0, b.dpr, 0, 0);
     if (fn !== fieldGenerative) ctx.clearRect(0, 0, b.w, b.h);
-    if (!(state.concept === 'modular' && b.idx === 1)) b.el.style.transform = '';
+    if (!((state.concept === 'modular' || state.concept === 'hybrid') && b.idx === 1)) b.el.style.transform = '';
     fn(b, ctx, b.w, b.h, clamp(b.act, 0, 1), clamp(state.intensity / 100, 0, 1), dt);
   }
 
@@ -713,6 +763,8 @@
       boxes.forEach(function (b) { b.sim = null; b.el.style.transform = ''; });
     } else if (key === 'trigger' && TRIGGERS.indexOf(value) > -1) {
       state.trigger = value;
+    } else if (key === 'shape' && SHAPES.indexOf(value) > -1) {
+      state.shape = value;
     } else if (key === 'speed' || key === 'intensity') {
       var n = parseFloat(value);
       if (!isFinite(n)) return;
@@ -726,7 +778,7 @@
   // Direct links for previews without the panel, e.g. ?pg=about&about-concept=field&about-trigger=hover
   try {
     var q = new URLSearchParams(window.location.search);
-    ['concept', 'speed', 'intensity', 'trigger'].forEach(function (key) {
+    ['concept', 'shape', 'speed', 'intensity', 'trigger'].forEach(function (key) {
       var v = q.get('about-' + key);
       if (v !== null) setParam(key, v);
     });
@@ -749,10 +801,18 @@
       {
         key: 'concept', label: 'Concept', type: 'select', default: state.concept,
         options: [
+          { value: 'hybrid', label: 'Morph + assemble' },
           { value: 'goo', label: 'Liquid goo' },
           { value: 'modular', label: 'Assemble + depth' },
           { value: 'field', label: 'Particle field' },
           { value: 'morph', label: 'Card morph' }
+        ]
+      },
+      {
+        key: 'shape', label: 'Card shape (morph concepts)', type: 'select', default: state.shape,
+        options: [
+          { value: 'active', label: 'Melts into blob when active' },
+          { value: 'rest', label: 'Blob at rest, firms into card' }
         ]
       },
       {
