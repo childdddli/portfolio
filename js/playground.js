@@ -10,6 +10,12 @@
     about: 'About',
     contact: 'Contact'
   };
+  /* Live for every visitor (no query needed). Cases stay off. Panel can still toggle any idea off. */
+  var LIVE_ON = { hero: true, about: true, contact: true };
+  var LIVE_PARAMS = {
+    hero: { effect: 'skim', droplets: 4, regather: 1.8, goo: 25, hitRadius: 80 },
+    about: { concept: 'hybrid', trigger: 'hover' }
+  };
   var MODE_KEY = 'portfolio-playground';
   var STATE_KEY = 'portfolio-playground-state';
 
@@ -17,6 +23,7 @@
   var paramValues = {};
   var panelEl = null;
   var bodyEl = null;
+  var urlHadPg = false;
 
   function isOffQuery(value) {
     return value != null && /^(0|false|off)$/i.test(String(value));
@@ -69,13 +76,15 @@
 
   function syncUrl() {
     try {
+      var playgroundOn = document.documentElement.classList.contains('playground');
       var sp = new URLSearchParams(window.location.search);
       sp.delete('playground');
       sp.delete('pg');
       var bits = [];
-      if (document.documentElement.classList.contains('playground')) bits.push('playground');
+      if (playgroundOn) bits.push('playground');
       var ids = activeIds();
-      if (ids.length) bits.push('pg=' + ids.join(','));
+      /* Live defaults stay off the URL so ordinary visits have no query. */
+      if (ids.length && (playgroundOn || urlHadPg)) bits.push('pg=' + ids.join(','));
       var extras = sp.toString();
       if (extras) bits.push(extras);
       var search = bits.length ? '?' + bits.join('&') : '';
@@ -99,6 +108,7 @@
   }
 
   function setIdea(id, on, options) {
+    if (on) loadIdeaAssets(id);
     var was = document.documentElement.classList.contains('pg-' + id);
     applyIdeaClass(id, on);
     var spec = ideas[id];
@@ -187,6 +197,39 @@
 
   function loadAllIdeaAssets() {
     for (var i = 0; i < IDEA_IDS.length; i++) loadIdeaAssets(IDEA_IDS[i]);
+  }
+
+  function loadNeededIdeaAssets() {
+    var modeOn = document.documentElement.classList.contains('playground');
+    for (var i = 0; i < IDEA_IDS.length; i++) {
+      var id = IDEA_IDS[i];
+      if (modeOn || document.documentElement.classList.contains('pg-' + id)) {
+        loadIdeaAssets(id);
+      }
+    }
+  }
+
+  function seedLiveParams() {
+    var id;
+    for (id in LIVE_PARAMS) {
+      if (!Object.prototype.hasOwnProperty.call(LIVE_PARAMS, id)) continue;
+      if (!paramValues[id]) paramValues[id] = {};
+      var src = LIVE_PARAMS[id];
+      var key;
+      for (key in src) {
+        if (!Object.prototype.hasOwnProperty.call(src, key)) continue;
+        if (paramValues[id][key] == null) paramValues[id][key] = src[key];
+      }
+    }
+  }
+
+  function resolvedIdeaIds(fromQuery, stored) {
+    if (fromQuery.length) return fromQuery;
+    var keys = Object.keys((stored && stored.on) || {});
+    if (keys.length) {
+      return keys.filter(function (k) { return stored.on[k]; });
+    }
+    return IDEA_IDS.filter(function (id) { return LIVE_ON[id]; });
   }
 
   function renderParams(id, mount) {
@@ -381,10 +424,12 @@
     persistMode(modeOn);
 
     var fromQuery = queryPgIds();
+    urlHadPg = fromQuery.length > 0;
     var stored = loadState();
     paramValues = stored.params || {};
+    seedLiveParams();
 
-    var ids = fromQuery.length ? fromQuery : (modeOn ? Object.keys(stored.on || {}).filter(function (k) { return stored.on[k]; }) : []);
+    var ids = resolvedIdeaIds(fromQuery, stored);
     for (var i = 0; i < IDEA_IDS.length; i++) {
       applyIdeaClass(IDEA_IDS[i], ids.indexOf(IDEA_IDS[i]) !== -1);
     }
@@ -399,9 +444,9 @@
 
   function startUi() {
     var modeOn = document.documentElement.classList.contains('playground');
-    var anyIdea = activeIds().length > 0;
-    if (modeOn || anyIdea) loadAllIdeaAssets();
+    loadNeededIdeaAssets();
     if (modeOn) {
+      loadAllIdeaAssets();
       buildPanel();
       drainQueue();
     }

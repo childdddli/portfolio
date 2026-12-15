@@ -1,7 +1,8 @@
 /* Playground idea: liquid hero blobs.
    While html.pg-hero is set, the hero blobs are redrawn here (same SVGs, colors,
    sizing and drift as js/main.js) so they can pop into droplets when the cursor
-   hits them (or on tap) and gather back like water. */
+   hits them and gather back like water.
+   Below 1024px the original floating blobs stay; skim and burst are desktop only. */
 (function () {
   'use strict';
 
@@ -10,6 +11,7 @@
   var root = document.documentElement;
 
   var params = {
+    effect: 'skim',
     droplets: 4,
     regather: 1.8,
     goo: 25,
@@ -20,6 +22,13 @@
     id: ID,
     label: 'Hero · liquid blobs',
     params: [
+      {
+        key: 'effect', label: 'Effect', type: 'select', default: params.effect,
+        options: [
+          { value: 'skim', label: 'Skim (soft)' },
+          { value: 'burst', label: 'Burst' }
+        ]
+      },
       { key: 'droplets', label: 'Droplets', type: 'range', min: 3, max: 16, step: 1, default: params.droplets },
       { key: 'regather', label: 'Regather (s)', type: 'range', min: 0.3, max: 3, step: 0.1, default: params.regather },
       { key: 'goo', label: 'Gooeyness', type: 'range', min: 0, max: 40, step: 1, default: params.goo },
@@ -40,13 +49,15 @@
   var hero = document.getElementById('hero');
   if (!hero) {
     spec.onToggle = null;
+    spec.onParam = null;
     registerSpec();
     return;
   }
 
-  // Mirrors js/main.js so the live look is unchanged.
+  // Same model as js/main.js, drawn 20% smaller on desktop where the blobs are interactive.
   var ACCENT_RGB = [[235, 0, 255], [0, 41, 255], [0, 133, 255], [0, 255, 255]];
   var BLOB_ALPHA = 0.28;
+  var DESKTOP_RADIUS_SCALE = 0.8;
   var MIN_RADIUS_PX = 80;
   var MAX_RADIUS_PX = 240;
   var MIN_RADIUS_FRAC = 0.12;
@@ -59,11 +70,18 @@
 
   var BURST_MS = 170;
   var CORE_MIN = 0.62;
+  var SKIM_DRIFT_MS = 750;
+  var SKIM_CORE_MIN = 0.9;
+  var SKIM_SPAWN_MS = 70;
+  var SKIM_MIN_SPEED = 0.12;
+  var FADE_IN_MS = 120;
+  var FADE_OUT_MAX_MS = 280;
   var SAMPLE_STEP = 8;
   var TAP_SLOP_PX = 10;
   var TAP_MAX_MS = 500;
 
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var mobileLayout = window.matchMedia('(max-width: 64rem)');
 
   var shapes = [];
   var shapesPromise = null;
@@ -84,7 +102,7 @@
   var height = 0;
   var pad = 0;
   var blobs = [];
-  var pointer = { x: -1e4, y: -1e4, mouse: false };
+  var pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, t: 0, mouse: false };
   var tap = null;
 
   function rand(min, max) {
@@ -101,6 +119,10 @@
   }
 
   function setParam(key, value) {
+    if (key === 'effect') {
+      params.effect = value === 'burst' ? 'burst' : 'skim';
+      return;
+    }
     var n = parseFloat(value);
     if (!(key in params) || isNaN(n)) return;
     params[key] = n;
@@ -135,12 +157,23 @@
   // (droplets are seeded from those, so they start hidden inside the blob).
   function analyzeShape(path, w, h) {
     var pts = [];
+    var edge = [];
     var sx = 0, sy = 0;
     var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (var y = 0; y <= h; y += SAMPLE_STEP) {
       for (var x = 0; x <= w; x += SAMPLE_STEP) {
         if (!probe.isPointInPath(path, x, y)) continue;
         pts.push(x, y);
+        // Edge samples with an outward normal, for skim droplets to peel from.
+        var nx = 0, ny = 0;
+        if (!probe.isPointInPath(path, x + SAMPLE_STEP, y)) nx += 1;
+        if (!probe.isPointInPath(path, x - SAMPLE_STEP, y)) nx -= 1;
+        if (!probe.isPointInPath(path, x, y + SAMPLE_STEP)) ny += 1;
+        if (!probe.isPointInPath(path, x, y - SAMPLE_STEP)) ny -= 1;
+        if (nx || ny) {
+          var nl = Math.hypot(nx, ny);
+          edge.push(x, y, nx / nl, ny / nl);
+        }
         sx += x; sy += y;
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
@@ -154,7 +187,8 @@
       cx: sx / count,
       cy: sy / count,
       r: Math.min(maxX - minX, maxY - minY) / 2 || 100,
-      pts: pts
+      pts: pts,
+      edge: edge
     };
   }
 
@@ -163,7 +197,8 @@
   function blobRadiusForViewport(w, h) {
     var side = Math.min(w, h);
     var r = side * rand(MIN_RADIUS_FRAC, MAX_RADIUS_FRAC);
-    return Math.max(MIN_RADIUS_PX, Math.min(MAX_RADIUS_PX, r));
+    r = Math.max(MIN_RADIUS_PX, Math.min(MAX_RADIUS_PX, r));
+    return r * DESKTOP_RADIUS_SCALE;
   }
 
   function pickNextWaypoint(blob, now) {
@@ -237,74 +272,206 @@
 
   // ---------- Pop / regather ----------
 
-  function startPop(blob, x, y) {
-    var shape = shapes[blob.index];
-    if (!shape || blob.pop || reducedMotion.matches) return;
-    var hit = toLocal(blob, x, y);
-    var n = Math.max(1, Math.round(params.droplets));
-    var regatherMs = Math.max(100, params.regather * 1000);
-    var R = shape.r;
-    var droplets = [];
-    var pts = shape.pts;
-    var pointCount = pts.length / 2;
+  function regatherMs() {
+    return Math.max(100, params.regather * 1000);
+  }
 
-    // The live blobs are much larger than the hero, so droplets splash out
-    // around the point of impact (which is on screen) rather than the centroid.
+  // Minimum droplet radius (SVG units) that survives the goo threshold;
+  // smaller circles blur below 50% alpha and vanish.
+  function minDropRadius(blob) {
+    return (Math.max(0, params.goo) * 1.6) / blobScale(blob);
+  }
+
+  function interiorPointNear(shape, hx, hy, maxDist) {
+    var pts = shape.pts;
+    var count = pts.length / 2;
+    for (var tries = 0; tries < 24 && count; tries++) {
+      var k = Math.floor(Math.random() * count) * 2;
+      if (Math.hypot(pts[k] - hx, pts[k + 1] - hy) < maxDist) return { x: pts[k], y: pts[k + 1] };
+    }
+    return { x: hx, y: hy };
+  }
+
+  function pushDroplet(pop, d) {
+    pop.droplets.push(d);
+    var end = d.t0 + d.out + d.back;
+    if (end > pop.end) pop.end = end;
+  }
+
+  // The live blobs are much larger than the hero, so droplets splash out
+  // around the point of impact (which is on screen) rather than the centroid.
+  function addBurst(blob, hit, now) {
+    var shape = shapes[blob.index];
+    var n = Math.max(1, Math.round(params.droplets));
+    var R = shape.r;
+    var minR = minDropRadius(blob);
     for (var i = 0; i < n; i++) {
-      var sx = hit.x, sy = hit.y;
-      for (var tries = 0; tries < 24 && pointCount; tries++) {
-        var k = Math.floor(Math.random() * pointCount) * 2;
-        var px = pts[k], py = pts[k + 1];
-        if (Math.hypot(px - hit.x, py - hit.y) < R * 0.5) { sx = px; sy = py; break; }
-      }
-      var ox = sx - shape.cx, oy = sy - shape.cy;
+      var s = interiorPointNear(shape, hit.x, hit.y, R * 0.5);
+      var ox = s.x - shape.cx, oy = s.y - shape.cy;
       var ol = Math.hypot(ox, oy) || 1;
       var a = rand(0, Math.PI * 2);
       var dx = ox / ol + 0.9 * Math.cos(a);
       var dy = oy / ol + 0.9 * Math.sin(a);
       var dl = Math.hypot(dx, dy) || 1;
       var dist = R * rand(0.2, 0.55);
-      droplets.push({
-        sx: sx,
-        sy: sy,
-        bx: sx + (dx / dl) * dist,
-        by: sy + (dy / dl) * dist,
-        ex: sx,
-        ey: sy,
-        r: R * (0.45 / Math.sqrt(n)) * rand(0.6, 1.3),
+      pushDroplet(blob.pop, {
+        sx: s.x, sy: s.y,
+        bx: s.x + (dx / dl) * dist,
+        by: s.y + (dy / dl) * dist,
+        r: Math.max(minR, R * (0.45 / Math.sqrt(n)) * rand(0.6, 1.3)),
+        t0: now, out: BURST_MS, back: regatherMs(),
         delay: rand(0, 0.18),
-        phase: rand(0, Math.PI * 2)
+        phase: rand(0, Math.PI * 2),
+        wobble: 0.05
       });
     }
+  }
 
+  // Indices (into shape.edge, stride 4) of the edge samples nearest a point.
+  function nearestEdges(shape, x, y, k) {
+    var e = shape.edge;
+    var best = [];
+    for (var i = 0; i < e.length; i += 4) {
+      var d = (e[i] - x) * (e[i] - x) + (e[i + 1] - y) * (e[i + 1] - y);
+      if (best.length < k || d < best[best.length - 1].d) {
+        best.push({ i: i, d: d });
+        best.sort(function (a, b) { return a.d - b.d; });
+        if (best.length > k) best.pop();
+      }
+    }
+    return best;
+  }
+
+  // Droplets peel off the nearest stretch of surface, outward and along the
+  // pointer's path, like a finger skimming water, then drift slowly back.
+  function addSkim(blob, hit, now, count) {
+    var shape = shapes[blob.index];
+    var R = shape.r;
+    var minR = minDropRadius(blob);
+    var speed = Math.hypot(pointer.vx, pointer.vy);
+    var vx = speed > 0.01 ? pointer.vx / speed : 0;
+    var vy = speed > 0.01 ? pointer.vy / speed : 0;
+    var reach = 0.8 + Math.min(1, speed) * 0.6;
+    var near = nearestEdges(shape, hit.x, hit.y, 8);
+    blob.pop.lastSpawn = now;
+    // Deep inside a blob there is no surface to skim.
+    if (near.length && near[0].d > R * R * 0.2) return;
+    for (var i = 0; i < count; i++) {
+      var r = Math.max(minR, R * rand(0.14, 0.22));
+      var sx, sy, nx, ny;
+      if (near.length) {
+        var k = near[Math.floor(Math.random() * near.length)].i;
+        nx = shape.edge[k + 2];
+        ny = shape.edge[k + 3];
+        sx = shape.edge[k] - nx * r * 0.6;
+        sy = shape.edge[k + 1] - ny * r * 0.6;
+      } else {
+        var s = interiorPointNear(shape, hit.x, hit.y, R * 0.2);
+        sx = s.x; sy = s.y;
+        var ol = Math.hypot(sx - shape.cx, sy - shape.cy) || 1;
+        nx = (sx - shape.cx) / ol;
+        ny = (sy - shape.cy) / ol;
+      }
+      var a = Math.atan2(ny + vy * 0.8, nx + vx * 0.8) + rand(-0.45, 0.45);
+      var dist = R * rand(0.14, 0.3) * reach;
+      pushDroplet(blob.pop, {
+        sx: sx, sy: sy,
+        bx: sx + Math.cos(a) * dist,
+        by: sy + Math.sin(a) * dist,
+        r: r,
+        t0: now, out: SKIM_DRIFT_MS * rand(0.8, 1.2), back: regatherMs(),
+        delay: rand(0, 0.1),
+        phase: rand(0, Math.PI * 2),
+        wobble: 0.025
+      });
+    }
+  }
+
+  function startPop(blob, x, y) {
+    var shape = shapes[blob.index];
+    if (!shape || blob.pop || reducedMotion.matches) return;
+    var now = performance.now();
+    var hit = toLocal(blob, x, y);
     blob.pop = {
-      t0: performance.now(),
-      burst: BURST_MS,
-      regather: regatherMs,
-      droplets: droplets
+      mode: params.effect === 'burst' ? 'burst' : 'skim',
+      t0: now,
+      end: now,
+      lastSpawn: now,
+      droplets: []
+    };
+    if (blob.pop.mode === 'burst') addBurst(blob, hit, now);
+    else addSkim(blob, hit, now, Math.max(1, Math.ceil(params.droplets / 2)));
+  }
+
+  function fadeOutMs() {
+    return Math.min(FADE_OUT_MAX_MS, regatherMs() * 0.35);
+  }
+
+  function inFadeOut(pop, now) {
+    return now >= pop.end - fadeOutMs();
+  }
+
+  // 0 while the goo layer owns the blob, 1 once the crisp base shape does.
+  // Crossfading both ends hides the edge change from the goo threshold.
+  function baseMix(pop, now) {
+    var fin = 1 - clamp01((now - pop.t0) / FADE_IN_MS);
+    var fo = fadeOutMs();
+    var fout = clamp01((now - (pop.end - fo)) / fo);
+    return Math.max(fin, fout);
+  }
+
+  function skimMore(blob, now) {
+    var pop = blob.pop;
+    if (pop.mode !== 'skim' || inFadeOut(pop, now)) return;
+    if (now - pop.lastSpawn < SKIM_SPAWN_MS) return;
+    if (pop.droplets.length >= Math.max(1, Math.round(params.droplets)) * 3) return;
+    if (Math.hypot(pointer.vx, pointer.vy) < SKIM_MIN_SPEED) return;
+    addSkim(blob, toLocal(blob, pointer.x, pointer.y), now, 1);
+  }
+
+  function dropletAt(d, now, R) {
+    var lt = now - d.t0;
+    if (lt < d.out) {
+      var p = easeOutCubic(clamp01(lt / d.out));
+      return { x: d.sx + (d.bx - d.sx) * p, y: d.sy + (d.by - d.sy) * p, r: d.r, dip: p, q: 0 };
+    }
+    var q = clamp01((lt - d.out) / d.back);
+    var qi = easeInOutCubic(clamp01((q - d.delay) / (1 - d.delay)));
+    var wob = R * d.wobble * Math.sin(q * Math.PI * 2 + d.phase) * (1 - qi);
+    return {
+      x: d.bx + (d.sx - d.bx) * qi + wob,
+      y: d.by + (d.sy - d.by) * qi - wob,
+      r: d.r * (1 - 0.35 * qi),
+      dip: 1 - qi,
+      q: q
     };
   }
 
   function drawPop(blob, now, ctx) {
     var shape = shapes[blob.index];
     var pop = blob.pop;
-    var t = now - pop.t0;
-    var total = pop.burst + pop.regather;
-    if (t >= total) {
-      blob.pop = null;
-      blob.inside = pointer.mouse && hitBlob(blob, pointer.x, pointer.y);
-      return false;
-    }
-
     var s = blobScale(blob);
     var rgb = ACCENT_RGB[blob.index];
-    var p = t < pop.burst ? easeOutCubic(t / pop.burst) : 1;
-    var q = t < pop.burst ? 0 : clamp01((t - pop.burst) / pop.regather);
 
-    var core = t < pop.burst
-      ? 1 - (1 - CORE_MIN) * p
-      : CORE_MIN + (1 - CORE_MIN) * easeInOutCubic(q);
-    var jiggle = 0.06 * Math.sin(q * Math.PI * 3) * (1 - q);
+    var drops = [];
+    var dip = 0;
+    for (var i = 0; i < pop.droplets.length; i++) {
+      var st = dropletAt(pop.droplets[i], now, shape.r);
+      drops.push(st);
+      if (st.dip > dip) dip = st.dip;
+    }
+
+    var core, jiggle;
+    if (pop.mode === 'burst') {
+      var t = now - pop.t0;
+      var p = t < BURST_MS ? easeOutCubic(t / BURST_MS) : 1;
+      var q = t < BURST_MS ? 0 : clamp01((t - BURST_MS) / regatherMs());
+      core = t < BURST_MS ? 1 - (1 - CORE_MIN) * p : CORE_MIN + (1 - CORE_MIN) * easeInOutCubic(q);
+      jiggle = 0.06 * Math.sin(q * Math.PI * 3) * (1 - q);
+    } else {
+      core = 1 - (1 - SKIM_CORE_MIN) * dip;
+      jiggle = 0.02 * Math.sin((now - pop.t0) / 180) * dip;
+    }
 
     ctx.save();
     ctx.translate(pad + blob.x, pad + blob.y);
@@ -319,26 +486,26 @@
     ctx.fill(shape.path);
     ctx.restore();
 
-    for (var i = 0; i < pop.droplets.length; i++) {
-      var d = pop.droplets[i];
-      var x, y, r;
-      if (t < pop.burst) {
-        x = d.sx + (d.bx - d.sx) * p;
-        y = d.sy + (d.by - d.sy) * p;
-        r = d.r;
-      } else {
-        var qi = easeInOutCubic(clamp01((q - d.delay) / (1 - d.delay)));
-        var wob = shape.r * 0.05 * Math.sin(q * Math.PI * 2 + d.phase) * (1 - qi);
-        x = d.bx + (d.ex - d.bx) * qi + wob;
-        y = d.by + (d.ey - d.by) * qi - wob;
-        r = d.r * (1 - 0.35 * qi);
-      }
+    for (var j = 0; j < drops.length; j++) {
       ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.arc(drops[j].x, drops[j].y, drops[j].r, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
-    return true;
+  }
+
+  function drawBase(blob, alpha) {
+    var shape = shapes[blob.index];
+    if (!shape || alpha <= 0) return;
+    var s = blobScale(blob);
+    var rgb = ACCENT_RGB[blob.index];
+    baseCtx.save();
+    baseCtx.translate(blob.x, blob.y);
+    baseCtx.scale(s, s);
+    baseCtx.translate(-BLOB_SVG_SIZE / 2, -BLOB_SVG_SIZE / 2);
+    baseCtx.fillStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + alpha + ')';
+    baseCtx.fill(shape.path);
+    baseCtx.restore();
   }
 
   // ---------- Rendering ----------
@@ -347,39 +514,53 @@
     rafId = 0;
     if (!running) return;
 
+    pointer.vx *= 0.85;
+    pointer.vy *= 0.85;
+
     baseCtx.clearRect(0, 0, width, height);
     for (var i = 0; i < blobs.length; i++) {
       var blob = blobs[i];
       updateBlob(blob, now);
 
-      if (pointer.mouse && !blob.pop) {
+      if (pointer.mouse) {
         var inside = hitBlob(blob, pointer.x, pointer.y);
-        if (inside && !blob.inside) startPop(blob, pointer.x, pointer.y);
+        if (!blob.pop) {
+          var moving = Math.hypot(pointer.vx, pointer.vy) >= SKIM_MIN_SPEED;
+          if (inside && (!blob.inside || (params.effect !== 'burst' && moving))) {
+            startPop(blob, pointer.x, pointer.y);
+          }
+        } else if (inside) {
+          skimMore(blob, now);
+        }
         blob.inside = inside;
       }
-      if (blob.pop) continue;
 
-      var shape = shapes[blob.index];
-      if (!shape) continue;
-      var s = blobScale(blob);
-      var rgb = ACCENT_RGB[blob.index];
-      baseCtx.save();
-      baseCtx.translate(blob.x, blob.y);
-      baseCtx.scale(s, s);
-      baseCtx.translate(-BLOB_SVG_SIZE / 2, -BLOB_SVG_SIZE / 2);
-      baseCtx.fillStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + BLOB_ALPHA + ')';
-      baseCtx.fill(shape.path);
-      baseCtx.restore();
+      // Ending here, before the base draw, keeps the blob on screen this frame.
+      if (blob.pop && now >= blob.pop.end) blob.pop = null;
+
+      var mix = blob.pop ? baseMix(blob.pop, now) : 1;
+      drawBase(blob, BLOB_ALPHA * mix);
     }
 
     // One filtered layer per blob so colors never bleed into each other.
     for (var j = 0; j < blobs.length; j++) {
-      var popped = blobs[j];
+      var b = blobs[j];
       var canvas = gooCanvases[j];
-      if (!popped.pop) continue;
       var ctx = gooCtxs[j];
+      if (!b.pop) {
+        if (!canvas.hidden) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.hidden = true;
+          canvas.style.opacity = '';
+        }
+        continue;
+      }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      canvas.hidden = !drawPop(popped, now, ctx);
+      drawPop(b, now, ctx);
+      // Over-composites with the base layer to a steady BLOB_ALPHA.
+      var f = baseMix(b.pop, now);
+      canvas.style.opacity = String(1 - (1 - BLOB_ALPHA) / (1 - BLOB_ALPHA * f));
+      canvas.hidden = false;
     }
 
     schedule();
@@ -417,7 +598,7 @@
 
   function applyGoo() {
     if (blurNode) blurNode.setAttribute('stdDeviation', String(Math.max(0, params.goo)));
-    if (gooCanvases.length) sizeGoo();
+    if (gooCanvases && gooCanvases.length) sizeGoo();
   }
 
   function build() {
@@ -479,6 +660,13 @@
   function onPointerMove(e) {
     if (e.pointerType !== 'mouse') return;
     var p = localPoint(e);
+    var t = e.timeStamp || performance.now();
+    if (pointer.mouse && pointer.t) {
+      var dt = Math.max(1, t - pointer.t);
+      pointer.vx = pointer.vx * 0.5 + ((p.x - pointer.x) / dt) * 0.5;
+      pointer.vy = pointer.vy * 0.5 + ((p.y - pointer.y) / dt) * 0.5;
+    }
+    pointer.t = t;
     pointer.x = p.x;
     pointer.y = p.y;
     pointer.mouse = true;
@@ -487,6 +675,8 @@
   function onPointerLeave(e) {
     if (e.pointerType !== 'mouse') return;
     pointer.x = pointer.y = -1e4;
+    pointer.vx = pointer.vy = 0;
+    pointer.t = 0;
     pointer.mouse = false;
     blobs.forEach(function (b) { b.inside = false; });
   }
@@ -568,15 +758,18 @@
     setTimeout(function () { if (!running) teardown(); }, 450);
   }
 
-  // Reduced motion leaves the original, non-interactive blobs in place.
+  // Reduced motion and viewports under 1024px leave the original floating blobs.
   function sync() {
-    if (root.classList.contains(ACTIVE_CLASS) && !reducedMotion.matches) start();
+    var interactive = root.classList.contains(ACTIVE_CLASS) && !reducedMotion.matches && !mobileLayout.matches;
+    if (interactive) start();
     else stop();
   }
 
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['class'] });
   if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', sync);
   else if (reducedMotion.addListener) reducedMotion.addListener(sync);
+  if (mobileLayout.addEventListener) mobileLayout.addEventListener('change', sync);
+  else if (mobileLayout.addListener) mobileLayout.addListener(sync);
   // Registered last: the host calls onToggle(true) synchronously when active.
   registerSpec();
   sync();

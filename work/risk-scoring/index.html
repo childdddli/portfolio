@@ -15,10 +15,12 @@
         var pq = sp.get('playground');
         var on = pq != null ? !/^(0|false|off)$/i.test(pq) : localStorage.getItem('portfolio-playground') === '1';
         if (on) document.documentElement.classList.add('playground');
+        var LIVE = ['hero', 'about', 'contact'];
         var pg = (sp.get('pg') || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-        if (!pg.length && on) {
+        if (!pg.length) {
           var st = JSON.parse(localStorage.getItem('portfolio-playground-state') || '{}');
-          pg = Object.keys(st.on || {}).filter(function (k) { return st.on[k]; });
+          var keys = Object.keys(st.on || {});
+          pg = keys.length ? keys.filter(function (k) { return st.on[k]; }) : LIVE;
         }
         for (var i = 0; i < pg.length; i++) {
           if (/^[a-z0-9-]+$/.test(pg[i])) document.documentElement.classList.add('pg-' + pg[i]);
@@ -29,6 +31,9 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/case-study.css">
   <link rel="stylesheet" href="css/playground.css">
+  <link rel="stylesheet" href="css/playground/hero.css" data-pg-css="hero">
+  <link rel="stylesheet" href="css/playground/about.css" data-pg-css="about">
+  <link rel="stylesheet" href="css/playground/contact.css" data-pg-css="contact">
 </head>
 <body class="page-case-study page-case-study--1">
   <div class="reading-progress" role="progressbar" aria-label="Page reading progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
@@ -410,5 +415,8 @@
   <script src="js/main.js"></script>
   <script src="js/case-study.js"></script>
   <script src="js/playground.js"></script>
+  <script src="js/playground/hero.js" data-pg-js="hero"></script>
+  <script src="js/playground/about.js" data-pg-js="about"></script>
+  <script src="js/playground/contact.js" data-pg-js="contact"></script>
 </body>
 </html>

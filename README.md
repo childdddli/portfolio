@@ -20,10 +20,10 @@
 
 ## Design playground
 
-The live layout is unchanged. Add `?playground` to turn on a floating panel with one toggle per section idea (Hero, Case studies, About, Contact). The Product Shot section is not part of the playground.
+Hero, About, and Contact ideas are **on by default** for every visitor (home and case study pages). Case studies stay off. Add `?playground` for a floating panel that can still toggle any idea off. The Product Shot section is not part of the playground.
 
 - Mode is remembered in `localStorage` (`?playground=0` turns it off)
-- Active ideas sync to `?pg=hero,cases` and work **without** the panel; idea CSS is scoped to `html.pg-<id>` (do not require `html.playground`)
+- Live defaults do **not** add query params. With the panel open, active ideas sync to `?pg=hero,cases`. Idea CSS is scoped to `html.pg-<id>` (do not require `html.playground`)
 - Each idea is a pair of files: `js/playground/<id>.js` + `css/playground/<id>.css`
 
 ## Run locally
