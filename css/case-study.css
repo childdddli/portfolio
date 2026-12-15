@@ -409,19 +409,35 @@
   color: var(--color-text);
 }
 .cs-progress-swatch {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 2px;
+  width: 1.75rem;
+  height: 16px;
+  border-radius: 4px;
   flex-shrink: 0;
+  overflow: hidden;
 }
 .cs-progress-swatch--standard {
   background: var(--color-accent-1-solid);
 }
-.cs-progress-swatch--amplifier {
-  background: var(--color-accent-2-solid);
+.cs-progress-swatch--amplifier,
+.cs-progress-merged__seg--amplifier {
+  --cs-progress-dash: var(--color-accent-3-solid);
 }
+.cs-progress-swatch--custom,
+.cs-progress-merged__seg--custom {
+  --cs-progress-dash: var(--color-accent-4-solid);
+}
+.cs-progress-swatch--amplifier,
 .cs-progress-swatch--custom {
-  background: var(--color-accent-3-solid);
+  background-color: var(--color-border);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--cs-progress-dash) 0 8px,
+    transparent 8px 14px
+  );
+  background-repeat: repeat-x;
+  background-size: 14px 5px;
+  background-position: 0 center;
+  animation: cs-progress-dash 1.2s linear infinite;
 }
 .cs-progress-item__pct {
   font-family: var(--font-subtitle);
@@ -433,7 +449,7 @@
 }
 .cs-progress-merged__bar {
   display: flex;
-  height: 0.5rem;
+  height: 16px;
   background: var(--color-border);
   border-radius: var(--radius);
   overflow: hidden;
@@ -448,21 +464,42 @@
   background: var(--color-accent-1-solid);
   transition-delay: 0s;
 }
+.cs-progress-merged__seg--amplifier,
+.cs-progress-merged__seg--custom {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--cs-progress-dash) 0 8px,
+    transparent 8px 14px
+  );
+  background-repeat: repeat-x;
+  background-size: 14px 5px;
+  background-position: 0 center;
+  animation: cs-progress-dash 1.2s linear infinite;
+}
 .cs-progress-merged__seg--amplifier {
-  background: var(--color-accent-2-solid);
   transition-delay: 0.08s;
 }
 .cs-progress-merged__seg--custom {
-  background: var(--color-accent-3-solid);
   transition-delay: 0.16s;
 }
 .cs-progress-merged__seg + .cs-progress-merged__seg {
   box-shadow: -2px 0 0 var(--color-bg);
 }
+@keyframes cs-progress-dash {
+  from { background-position-x: 0; }
+  to { background-position-x: 14px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .cs-progress-merged__seg {
     transition-duration: 0.01ms;
     transition-delay: 0s;
+  }
+  .cs-progress-swatch--amplifier,
+  .cs-progress-swatch--custom,
+  .cs-progress-merged__seg--amplifier,
+  .cs-progress-merged__seg--custom {
+    animation: none;
   }
 }
 .cs-stat {
