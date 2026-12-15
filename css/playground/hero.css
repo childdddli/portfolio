@@ -1,0 +1,45 @@
+/* Playground idea: liquid hero blobs. Only applies while html.pg-hero is set. */
+
+html.pg-hero .hero .hero__bg {
+  transition: opacity 0.4s ease;
+}
+html.pg-hero .hero.pg-hero--on .hero__bg {
+  opacity: 0;
+}
+
+html.pg-hero .pg-hero__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+html.pg-hero .hero.pg-hero--on .pg-hero__layer {
+  opacity: 1;
+}
+
+/* Popped blobs are drawn opaque and run through the gooey filter; the layer
+   opacity restores the blobs' usual translucency. Padding keeps the blur from
+   eroding shapes that run off the hero's edges. */
+html.pg-hero .pg-hero__goo {
+  inset: calc(-1 * var(--pg-hero-pad, 0px));
+  width: calc(100% + 2 * var(--pg-hero-pad, 0px));
+  height: calc(100% + 2 * var(--pg-hero-pad, 0px));
+  filter: url(#pg-hero-goo);
+}
+html.pg-hero .hero.pg-hero--on .pg-hero__goo {
+  opacity: var(--pg-hero-blob-alpha, 0.28);
+}
+html.pg-hero .hero.pg-hero--on .pg-hero__goo[hidden] {
+  display: none;
+}
+
+html.pg-hero .pg-hero__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
