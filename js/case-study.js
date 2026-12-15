@@ -32,10 +32,10 @@
     footerObserver.observe(footerActions);
   }
 
-  // Problem section: model-mix bars animate from 0% when the stats block enters view
+  // Problem section: model-mix bar grows in when the stats block enters view
   var statsBars = document.querySelector('.page-case-study .cs-context__stats--bars');
   if (statsBars) {
-    var fills = statsBars.querySelectorAll('.cs-progress-item__fill[data-progress]');
+    var fills = statsBars.querySelectorAll('.cs-progress-merged__seg[data-progress]');
     var barObserver = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
