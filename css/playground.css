@@ -1,0 +1,170 @@
+/* Design playground panel. Visible only when html.playground is set.
+   Idea styles live in css/playground/<id>.css and must use html.pg-<id>
+   (not html.playground.pg-<id>) so ?pg= works with the panel closed. */
+
+.pg-panel {
+  display: none;
+}
+
+html.playground .pg-panel {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  z-index: 10000;
+  right: 1rem;
+  bottom: 1rem;
+  width: min(18.5rem, calc(100vw - 1.5rem));
+  max-height: min(32rem, calc(100vh - 2rem));
+  overflow: hidden;
+  background: #fff;
+  color: #414662;
+  border: 1px solid #e8ecf4;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(65, 70, 98, 0.14);
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.pg-panel--collapsed {
+  max-height: none;
+}
+
+.pg-panel--collapsed .pg-panel__body {
+  display: none;
+}
+
+.pg-panel__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid #e8ecf4;
+  background: #FBFCFE;
+}
+
+.pg-panel--collapsed .pg-panel__bar {
+  border-bottom: 0;
+}
+
+.pg-panel__title {
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pg-panel__min {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #414662;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.pg-panel__min:hover,
+.pg-panel__min:focus-visible {
+  background: #e8ecf4;
+  outline: none;
+}
+
+.pg-panel__body {
+  overflow: auto;
+  padding: 0.35rem 0.75rem 0.85rem;
+}
+
+.pg-idea {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #e8ecf4;
+}
+
+.pg-idea:last-child {
+  border-bottom: 0;
+}
+
+.pg-idea__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.pg-idea__toggle input {
+  margin: 0;
+  accent-color: #3C1AE5;
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.pg-idea__params {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+  padding-left: 1.45rem;
+}
+
+.pg-idea__params--off {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.pg-idea__empty {
+  margin: 0;
+  color: rgba(65, 70, 98, 0.62);
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+}
+
+.pg-param {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.pg-param__label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: rgba(65, 70, 98, 0.72);
+}
+
+.pg-param__value {
+  color: #414662;
+}
+
+.pg-param__control {
+  width: 100%;
+  margin: 0;
+}
+
+.pg-param select.pg-param__control {
+  font-family: inherit;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.35rem;
+  border: 1px solid #e8ecf4;
+  border-radius: 4px;
+  background: #fff;
+  color: #414662;
+}
+
+@media (max-width: 48rem) {
+  html.playground .pg-panel {
+    top: 0.6rem;
+    bottom: auto;
+    right: 0.6rem;
+    max-height: min(70vh, calc(100vh - 1.2rem));
+  }
+}

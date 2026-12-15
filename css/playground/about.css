@@ -1,0 +1,29 @@
+/* Playground idea: About specialty blocks. Only applies while html.pg-about is set. */
+html.pg-about .about__specialty-box--accent-1::before {
+  animation: none;
+  opacity: 0;
+}
+html.pg-about .about__burst-particle,
+html.pg-about .about__tree {
+  display: none;
+}
+html.pg-about .about__specialty-box {
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+html.pg-about .pg-about__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+/* Morph draws the card itself, so the static tint steps aside. */
+html.pg-about[data-pg-about-concept="morph"] .about__specialty-box,
+html.pg-about[data-pg-about-concept="hybrid"] .about__specialty-box {
+  background: transparent;
+}
+html.pg-about[data-pg-about-trigger="hover"] .about__specialty-box {
+  cursor: pointer;
+}

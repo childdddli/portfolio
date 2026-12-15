@@ -7,8 +7,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var sp = new URLSearchParams(location.search);
+        var pq = sp.get('playground');
+        var on = pq != null ? !/^(0|false|off)$/i.test(pq) : localStorage.getItem('portfolio-playground') === '1';
+        if (on) document.documentElement.classList.add('playground');
+        var pg = (sp.get('pg') || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        if (!pg.length && on) {
+          var st = JSON.parse(localStorage.getItem('portfolio-playground-state') || '{}');
+          pg = Object.keys(st.on || {}).filter(function (k) { return st.on[k]; });
+        }
+        for (var i = 0; i < pg.length; i++) {
+          if (/^[a-z0-9-]+$/.test(pg[i])) document.documentElement.classList.add('pg-' + pg[i]);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/case-study.css">
+  <link rel="stylesheet" href="css/playground.css">
 </head>
 <body class="page-case-study page-case-study--2">
   <div class="reading-progress" role="progressbar" aria-label="Page reading progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
@@ -268,5 +287,6 @@
 
   <script src="js/main.js"></script>
   <script src="js/case-study.js"></script>
+  <script src="js/playground.js"></script>
 </body>
 </html>

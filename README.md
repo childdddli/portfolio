@@ -18,6 +18,14 @@
 6. **Impact** — 3-card grid for outcomes/metrics
 7. **Takeaway** — Full-width editorial pull quote
 
+## Design playground
+
+The live layout is unchanged. Add `?playground` to turn on a floating panel with one toggle per section idea (Hero, Case studies, About, Contact). The Product Shot section is not part of the playground.
+
+- Mode is remembered in `localStorage` (`?playground=0` turns it off)
+- Active ideas sync to `?pg=hero,cases` and work **without** the panel; idea CSS is scoped to `html.pg-<id>` (do not require `html.playground`)
+- Each idea is a pair of files: `js/playground/<id>.js` + `css/playground/<id>.css`
+
 ## Run locally
 
 Open `index.html` in a browser, or use a simple server:
@@ -49,9 +57,13 @@ Then visit `http://localhost:8000`.
 ├── case-study-3.html    # Case study page 3
 ├── css/
 │   ├── styles.css       # Global + home styles
-│   └── case-study.css   # Case study page sections
+│   ├── case-study.css   # Case study page sections
+│   ├── playground.css   # Playground panel
+│   └── playground/      # Per-idea CSS (hero, cases, about, contact)
 ├── js/
 │   ├── main.js          # Header scroll behavior
-│   └── case-study.js    # Key decisions accordion
+│   ├── case-study.js    # Key decisions accordion
+│   ├── playground.js    # Playground host + panel
+│   └── playground/      # Per-idea JS
 └── images/              # Project and bento images
 ```
