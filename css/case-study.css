@@ -531,19 +531,25 @@
   grid-template-columns: 1fr 1fr;
   row-gap: var(--space-lg);
   column-gap: 1rem;
+  width: 100%;
+  min-width: 0;
+}
+.cs-context__body > * {
+  min-width: 0;
 }
 .cs-context__body .cs-context__title {
   grid-column: 1 / -1;
 }
-/* Lead + paired copy: grouped for padding / gap control */
+/* Lead + paired copy: stacked, each full content width */
 .cs-context__lead-row {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 1rem;
-  row-gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-lg);
   align-items: start;
   min-width: 0;
+  width: 100%;
+  max-width: 100%;
 }
 .cs-context__lead-row .cs-context__lead {
   font-family: var(--font-title);
@@ -553,16 +559,22 @@
   margin: 0;
   color: var(--color-text);
   min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 .cs-context__lead-row > p {
   font-family: var(--font-sans);
   margin: 0;
   color: var(--color-text);
   min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 .cs-context__lead-row .cs-context__intro-p {
   margin: 0;
-  max-width: none;
+  max-width: 100%;
 }
 .cs-context__body > p {
   grid-column: 1 / -1;
@@ -792,10 +804,10 @@
 }
 @media (max-width: 40rem) {
   .cs-context__body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .cs-context__lead-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-lg);
   }
 }
