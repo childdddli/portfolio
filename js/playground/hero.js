@@ -40,6 +40,7 @@
   var hero = document.getElementById('hero');
   if (!hero) {
     spec.onToggle = null;
+    spec.onParam = null;
     registerSpec();
     return;
   }
@@ -417,7 +418,7 @@
 
   function applyGoo() {
     if (blurNode) blurNode.setAttribute('stdDeviation', String(Math.max(0, params.goo)));
-    if (gooCanvases.length) sizeGoo();
+    if (gooCanvases && gooCanvases.length) sizeGoo();
   }
 
   function build() {
