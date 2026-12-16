@@ -67,29 +67,29 @@
  * System dark mode. No toggle: follows prefers-color-scheme only.
  * Neutrals are the light tokens in OKLCH. The page is
  *   L = L(text)² / L(bg), C = C(text) × L(page) / L(text), H = H(text)
- * which is #0c0d16 from #414662 on #FBFCFE. Text, surface, and border keep
+ * which is #0c0d16 from #414662 on #FBFCFE. Surface and border keep
  * their hue and take the lightness whose WCAG contrast against that page
- * equals their contrast against the light background.
+ * equals their contrast against the light background. Text is #D9DCE8.
  * Accents keep their hue. A solid is unchanged when it already meets its
  * light-mode contrast on the dark page; otherwise lightness is raised, and
  * chroma only as far as sRGB allows, until that contrast is met.
- * Tint alphas keep the original accent RGB and match the light tint's
- * RGB distance from the page. Blob alphas do the same for the 0.28 washes.
+ * Tint alphas are 0.25 of the original accent RGB. Blob alphas keep the
+ * original accent RGB and match the light 0.28 wash's distance from the page.
  */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --color-bg: #0c0d16;
     --color-surface: #101116;
-    --color-text: #a9afd0;
+    --color-text: #D9DCE8;
     --color-link: #92a4ff;
     --color-accent: #92a4ff;
     --color-accent-hover: #afbeff;
     --color-border: #191e27;
-    --color-accent-1: rgba(235, 0, 255, 0.115);
-    --color-accent-2: rgba(0, 41, 255, 0.210);
-    --color-accent-3: rgba(0, 133, 255, 0.160);
-    --color-accent-4: rgba(0, 255, 255, 0.110);
+    --color-accent-1: rgba(235, 0, 255, 0.25);
+    --color-accent-2: rgba(0, 41, 255, 0.25);
+    --color-accent-3: rgba(0, 133, 255, 0.25);
+    --color-accent-4: rgba(0, 255, 255, 0.25);
     --color-accent-2-solid: #719eff;
     --color-shadow: rgba(0, 0, 0, 0.14);
     --color-shadow-lift: rgba(0, 0, 0, 0.25);
