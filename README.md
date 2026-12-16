@@ -8,7 +8,7 @@
 - **Bento grid** — Quick visual highlights of previous work
 - **Contact** — Email and social links
 
-**Case studies** (`case-study-1.html`, `case-study-2.html`, `case-study-3.html`) — Each page includes:
+**Case studies** (`/work/risk-scoring`, `/work/vendor-questionnaires`, `/work/living-trip`) — Each page includes:
 
 1. **Hook hero** — Staggered entrance animation (eyebrow, title, subtitle)
 2. **Context** — Problem statement with a **stats sidebar** (e.g. key metrics) to anchor the problem
@@ -52,9 +52,13 @@ Then visit `http://localhost:8000`.
 
 ```
 ├── index.html           # Home (hero, case cards, about, bento, contact)
-├── case-study-1.html    # Case study page 1
-├── case-study-2.html    # Case study page 2
-├── case-study-3.html    # Case study page 3
+├── work/
+│   ├── risk-scoring/index.html
+│   ├── vendor-questionnaires/index.html
+│   └── living-trip/index.html
+├── case-study-1.html    # Redirects to /work/risk-scoring
+├── case-study-2.html    # Redirects to /work/vendor-questionnaires
+├── case-study-3.html    # Redirects to /work/living-trip
 ├── css/
 │   ├── styles.css       # Global + home styles
 │   ├── case-study.css   # Case study page sections
