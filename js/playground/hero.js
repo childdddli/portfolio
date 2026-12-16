@@ -56,7 +56,23 @@
 
   // Same model as js/main.js, drawn 20% smaller on desktop where the blobs are interactive.
   var ACCENT_RGB = [[235, 0, 255], [0, 41, 255], [0, 133, 255], [0, 255, 255]];
-  var BLOB_ALPHA = 0.28;
+  var BLOB_ALPHAS = [0.28, 0.28, 0.28, 0.28];
+
+  function syncBlobTheme() {
+    var cs = getComputedStyle(root);
+    for (var i = 0; i < ACCENT_RGB.length; i++) {
+      var rgb = cs.getPropertyValue('--color-blob-rgb-' + (i + 1)).trim();
+      var alpha = parseFloat(cs.getPropertyValue('--color-blob-alpha-' + (i + 1)));
+      if (rgb) {
+        var parts = rgb.split(',');
+        if (parts.length === 3) {
+          ACCENT_RGB[i] = [parseInt(parts[0], 10), parseInt(parts[1], 10), parseInt(parts[2], 10)];
+        }
+      }
+      if (!isNaN(alpha)) BLOB_ALPHAS[i] = alpha;
+    }
+    root.style.setProperty('--pg-hero-blob-alpha', String(BLOB_ALPHAS[0]));
+  }
   var DESKTOP_RADIUS_SCALE = 0.8;
   var MIN_RADIUS_PX = 80;
   var MAX_RADIUS_PX = 240;
@@ -539,7 +555,7 @@
       if (blob.pop && now >= blob.pop.end) blob.pop = null;
 
       var mix = blob.pop ? baseMix(blob.pop, now) : 1;
-      drawBase(blob, BLOB_ALPHA * mix);
+      drawBase(blob, BLOB_ALPHAS[blob.index] * mix);
     }
 
     // One filtered layer per blob so colors never bleed into each other.
@@ -557,9 +573,10 @@
       }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       drawPop(b, now, ctx);
-      // Over-composites with the base layer to a steady BLOB_ALPHA.
+      // Over-composites with the base layer to a steady per-blob alpha.
       var f = baseMix(b.pop, now);
-      canvas.style.opacity = String(1 - (1 - BLOB_ALPHA) / (1 - BLOB_ALPHA * f));
+      var blobAlpha = BLOB_ALPHAS[b.index];
+      canvas.style.opacity = String(1 - (1 - blobAlpha) / (1 - blobAlpha * f));
       canvas.hidden = false;
     }
 
@@ -635,7 +652,7 @@
       gooCanvases.push(c);
       gooCtxs.push(c.getContext('2d'));
     }
-    root.style.setProperty('--pg-hero-blob-alpha', String(BLOB_ALPHA));
+    syncBlobTheme();
   }
 
   function teardown() {
@@ -764,6 +781,11 @@
     if (interactive) start();
     else stop();
   }
+
+  syncBlobTheme();
+  var blobScheme = window.matchMedia('(prefers-color-scheme: dark)');
+  if (blobScheme.addEventListener) blobScheme.addEventListener('change', syncBlobTheme);
+  else if (blobScheme.addListener) blobScheme.addListener(syncBlobTheme);
 
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['class'] });
   if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', sync);

@@ -4,6 +4,25 @@
   var root = document.documentElement;
   var reduceMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var RGB = [[235, 0, 255], [0, 41, 255], [0, 133, 255]];
+  var paper = 'rgba(255,255,255,0.88)';
+
+  function parseHexColor(hex) {
+    var h = String(hex || '').trim().replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
+    var n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function syncTheme() {
+    var cs = getComputedStyle(root);
+    var nextPaper = cs.getPropertyValue('--color-canvas-paper').trim();
+    if (nextPaper) paper = nextPaper;
+    for (var i = 0; i < RGB.length; i++) {
+      var rgb = parseHexColor(cs.getPropertyValue('--color-accent-' + (i + 1) + '-solid'));
+      if (rgb) RGB[i] = rgb;
+    }
+  }
   var CONCEPTS = ['hybrid', 'goo', 'modular', 'field', 'morph'];
   var SHAPES = ['active', 'rest'];
   var TRIGGERS = ['auto', 'scroll', 'hover'];
@@ -272,7 +291,7 @@
     ctx.shadowColor = rgba(RGB[1], 0.25 * p);
     ctx.shadowBlur = w * 0.08 * p;
     ctx.shadowOffsetY = w * 0.02 * p;
-    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.fillStyle = paper;
     roundRect(ctx, mx, my, cw, ch, w * 0.05);
     ctx.fill();
     ctx.restore();
@@ -721,6 +740,7 @@
     var els = document.querySelectorAll('.about__specialty-box');
     if (!els.length) return;
     active = true;
+    syncTheme();
     syncAttrs();
     boxes = Array.prototype.map.call(els, mountBox);
     boxes.forEach(sizeBox);
@@ -789,6 +809,14 @@
     if (reduceMQ.addEventListener) reduceMQ.addEventListener('change', onMotionChange);
     else if (reduceMQ.addListener) reduceMQ.addListener(onMotionChange);
   }
+
+  var schemeMQ = window.matchMedia('(prefers-color-scheme: dark)');
+  function onScheme() {
+    syncTheme();
+    if (active && reduced()) drawStatic();
+  }
+  if (schemeMQ.addEventListener) schemeMQ.addEventListener('change', onScheme);
+  else if (schemeMQ.addListener) schemeMQ.addListener(onScheme);
 
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['class'] });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);

@@ -1,12 +1,17 @@
 /* --- Variables --- */
 :root {
+  color-scheme: light;
   --color-bg: #FBFCFE;
   --color-surface: #fff;
   --color-text: #414662;
-  --color-text-muted: rgba(65, 70, 98, 0.72);
+  /* 72% of --color-text; follows the dark-mode text token */
+  --color-text-muted: color-mix(in srgb, var(--color-text) 72%, transparent);
   --color-link: #3C1AE5;
   --color-accent: #3C1AE5;
   --color-accent-hover: #2e15b8;
+  /* Filled controls (hover CTA). Stays the deep indigo so the label stays white. */
+  --color-accent-fill: #3C1AE5;
+  --color-on-accent: #fff;
   --color-border: #e8ecf4;
   /* Accent tints @ 15% for backgrounds / highlights */
   --color-accent-1: rgba(235, 0, 255, 0.15);
@@ -18,6 +23,22 @@
   --color-accent-2-solid: #0029FF;
   --color-accent-3-solid: #0085FF;
   --color-accent-4-solid: #00ffff;
+  --color-shadow: rgba(77, 74, 236, 0.10);
+  --color-shadow-lift: rgba(0, 0, 0, 0.12);
+  --color-shadow-panel: rgba(65, 70, 98, 0.14);
+  --color-row-hover: rgba(255, 255, 255, 0.9);
+  --color-glass: rgba(255, 255, 255, 0.35);
+  --color-glass-border: rgba(255, 255, 255, 0.3);
+  --color-canvas-paper: rgba(255, 255, 255, 0.88);
+  /* Hero blobs: original accent RGB, alpha matched to the light page */
+  --color-blob-rgb-1: 235, 0, 255;
+  --color-blob-rgb-2: 0, 41, 255;
+  --color-blob-rgb-3: 0, 133, 255;
+  --color-blob-rgb-4: 0, 255, 255;
+  --color-blob-alpha-1: 0.28;
+  --color-blob-alpha-2: 0.28;
+  --color-blob-alpha-3: 0.28;
+  --color-blob-alpha-4: 0.28;
   --font-title: "DM Sans", system-ui, sans-serif;
   --font-subtitle: "DM Mono", ui-monospace, monospace;
   --font-sans: "DM Sans", system-ui, sans-serif;
@@ -40,6 +61,48 @@
   --text-h5: 1.6em;
   --text-h6: 1.2em;
   --text-p: 1em;
+}
+
+/*
+ * System dark mode. No toggle: follows prefers-color-scheme only.
+ * Neutrals are the light tokens in OKLCH. The page is
+ *   L = L(text)² / L(bg), C = C(text) × L(page) / L(text), H = H(text)
+ * which is #0c0d16 from #414662 on #FBFCFE. Text, surface, and border keep
+ * their hue and take the lightness whose WCAG contrast against that page
+ * equals their contrast against the light background.
+ * Accents keep their hue. A solid is unchanged when it already meets its
+ * light-mode contrast on the dark page; otherwise lightness is raised, and
+ * chroma only as far as sRGB allows, until that contrast is met.
+ * Tint alphas keep the original accent RGB and match the light tint's
+ * RGB distance from the page. Blob alphas do the same for the 0.28 washes.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-bg: #0c0d16;
+    --color-surface: #101116;
+    --color-text: #a9afd0;
+    --color-link: #92a4ff;
+    --color-accent: #92a4ff;
+    --color-accent-hover: #afbeff;
+    --color-border: #191e27;
+    --color-accent-1: rgba(235, 0, 255, 0.115);
+    --color-accent-2: rgba(0, 41, 255, 0.210);
+    --color-accent-3: rgba(0, 133, 255, 0.160);
+    --color-accent-4: rgba(0, 255, 255, 0.110);
+    --color-accent-2-solid: #719eff;
+    --color-shadow: rgba(0, 0, 0, 0.14);
+    --color-shadow-lift: rgba(0, 0, 0, 0.25);
+    --color-shadow-panel: rgba(0, 0, 0, 0.45);
+    --color-row-hover: color-mix(in srgb, var(--color-text) 12%, var(--color-surface));
+    --color-glass: color-mix(in srgb, var(--color-text) 16%, transparent);
+    --color-glass-border: color-mix(in srgb, var(--color-text) 28%, transparent);
+    --color-canvas-paper: var(--color-surface);
+    --color-blob-alpha-1: 0.219;
+    --color-blob-alpha-2: 0.391;
+    --color-blob-alpha-3: 0.296;
+    --color-blob-alpha-4: 0.209;
+  }
 }
 
 /* --- Base --- */
@@ -266,9 +329,9 @@ body:not(.page-case-study) .hero .hero__cta:visited {
 }
 .hero__cta:hover,
 .hero__cta:focus-visible {
-  background: var(--color-link);
-  color: #fff;
-  box-shadow: 0 8px 24px rgba(60, 26, 229, 0.12);
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-link) 12%, transparent);
   transform: translateY(-4px);
 }
 
@@ -358,7 +421,7 @@ body:not(.page-case-study) .hero .hero__cta:visited {
   transition: color 0.3s;
 }
 .case-card__link:hover .case-card__title {
-  color: #fff;
+  color: var(--color-on-accent);
 }
 /* Media area: room for tilted mock */
 .case-card__media {
@@ -383,7 +446,7 @@ body:not(.page-case-study) .hero .hero__cta:visited {
   background: var(--color-border);
   border-radius: 8px;
   transform: rotate(-8deg) translateX(15%) translateY(4%);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 24px var(--color-shadow-lift);
   overflow: hidden;
   display: flex;
   align-items: flex-start;
@@ -510,13 +573,13 @@ body:not(.page-case-study) .hero .hero__cta:visited {
   font-weight: 500;
   letter-spacing: 0.02em;
   padding: 0.35rem 0.65rem;
-  background: rgba(65, 70, 98, 0.1); /* 10% of primary text color */
+  background: color-mix(in srgb, var(--color-text) 10%, transparent); /* 10% of primary text color */
   color: var(--color-text);
   border-radius: 999px;
   transition: color 0.8s, background-color 0.8s;
 }
 .case-card__link:hover .case-card__signal {
-  color: #fff;
+  color: var(--color-on-accent);
   background: rgba(255, 255, 255, 0.1); /* 10% white */
 }
 .case-card__signal + .case-card__signal::before { display: none; }
@@ -887,7 +950,7 @@ body:not(.page-case-study) .hero .hero__cta:visited {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  box-shadow: 0 8px 24px 0 rgba(77, 74, 236, 0.10);
+  box-shadow: 0 8px 24px 0 var(--color-shadow);
   display: block;
   transition: transform 0.3s ease;
 }
@@ -1067,9 +1130,9 @@ body:not(.page-case-study) .hero .hero__cta:visited {
 }
 .contact__link:hover,
 .contact__link:focus-visible {
-  background: var(--color-link);
-  color: #fff;
-  box-shadow: 0 8px 24px rgba(60, 26, 229, 0.12);
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-link) 12%, transparent);
   transform: translateY(-4px);
 }
 

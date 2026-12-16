@@ -16,11 +16,11 @@ html.playground .pg-panel {
   width: min(18.5rem, calc(100vw - 1.5rem));
   max-height: min(32rem, calc(100vh - 2rem));
   overflow: hidden;
-  background: #fff;
-  color: #414662;
-  border: 1px solid #e8ecf4;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(65, 70, 98, 0.14);
+  box-shadow: 0 8px 24px var(--color-shadow-panel);
   font-family: "DM Sans", system-ui, sans-serif;
   font-size: 0.8125rem;
   line-height: 1.35;
@@ -40,8 +40,8 @@ html.playground .pg-panel {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.65rem 0.75rem;
-  border-bottom: 1px solid #e8ecf4;
-  background: #FBFCFE;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
 }
 
 .pg-panel--collapsed .pg-panel__bar {
@@ -60,7 +60,7 @@ html.playground .pg-panel {
   appearance: none;
   border: 0;
   background: transparent;
-  color: #414662;
+  color: var(--color-text);
   width: 1.5rem;
   height: 1.5rem;
   padding: 0;
@@ -72,7 +72,7 @@ html.playground .pg-panel {
 
 .pg-panel__min:hover,
 .pg-panel__min:focus-visible {
-  background: #e8ecf4;
+  background: var(--color-border);
   outline: none;
 }
 
@@ -83,7 +83,7 @@ html.playground .pg-panel {
 
 .pg-idea {
   padding: 0.55rem 0;
-  border-bottom: 1px solid #e8ecf4;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .pg-idea:last-child {
@@ -100,7 +100,7 @@ html.playground .pg-panel {
 
 .pg-idea__toggle input {
   margin: 0;
-  accent-color: #3C1AE5;
+  accent-color: var(--color-link);
   width: 0.95rem;
   height: 0.95rem;
 }
@@ -120,7 +120,7 @@ html.playground .pg-panel {
 
 .pg-idea__empty {
   margin: 0;
-  color: rgba(65, 70, 98, 0.62);
+  color: color-mix(in srgb, var(--color-text) 62%, transparent);
   font-family: "DM Mono", ui-monospace, monospace;
   font-size: 0.68rem;
 }
@@ -138,11 +138,11 @@ html.playground .pg-panel {
   font-family: "DM Mono", ui-monospace, monospace;
   font-size: 0.68rem;
   letter-spacing: 0.04em;
-  color: rgba(65, 70, 98, 0.72);
+  color: var(--color-text-muted);
 }
 
 .pg-param__value {
-  color: #414662;
+  color: var(--color-text);
 }
 
 .pg-param__control {
@@ -154,10 +154,10 @@ html.playground .pg-panel {
   font-family: inherit;
   font-size: 0.75rem;
   padding: 0.25rem 0.35rem;
-  border: 1px solid #e8ecf4;
+  border: 1px solid var(--color-border);
   border-radius: 4px;
-  background: #fff;
-  color: #414662;
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 @media (max-width: 48rem) {

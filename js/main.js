@@ -19,6 +19,18 @@
     'rgba(0, 255, 255, 0.28)'
   ];
 
+  function applyBlobColors() {
+    var cs = getComputedStyle(document.documentElement);
+    for (var i = 0; i < 4; i++) {
+      var rgb = cs.getPropertyValue('--color-blob-rgb-' + (i + 1)).trim();
+      var alpha = cs.getPropertyValue('--color-blob-alpha-' + (i + 1)).trim();
+      if (rgb && alpha) ACCENT_COLORS[i] = 'rgba(' + rgb + ', ' + alpha + ')';
+    }
+    for (var j = 0; j < blobs.length; j++) {
+      blobs[j].color = ACCENT_COLORS[blobs[j].svgIndex];
+    }
+  }
+
   // Blob size: viewport-relative so display is consistent (radius ~12–22% of smaller hero dimension, clamped)
   var MIN_RADIUS_PX = 80;
   var MAX_RADIUS_PX = 240;
@@ -202,7 +214,11 @@
   hero.addEventListener('mouseleave', function () { mouseX = -1000; mouseY = -1000; });
 
   window.addEventListener('resize', resize);
+  applyBlobColors();
   resize();
+  var blobScheme = window.matchMedia('(prefers-color-scheme: dark)');
+  if (blobScheme.addEventListener) blobScheme.addEventListener('change', applyBlobColors);
+  else if (blobScheme.addListener) blobScheme.addListener(applyBlobColors);
   loadBlobSvgs(function () {});
   requestAnimationFrame(draw);
 })();

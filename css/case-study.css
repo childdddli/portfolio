@@ -151,7 +151,7 @@
   width: 30vw;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: 0 8px 24px 0 rgba(77, 74, 236, 0.10);
+  box-shadow: 0 8px 24px 0 var(--color-shadow);
   flex-shrink: 0;
 }
 .page-case-study--1 .cs-hero__cover--1 {
@@ -182,7 +182,7 @@
   width: 30vw;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: 0 8px 24px 0 rgba(77, 74, 236, 0.10);
+  box-shadow: 0 8px 24px 0 var(--color-shadow);
   flex-shrink: 0;
 }
 .page-case-study--2 .cs-hero__cover--1 {
@@ -246,8 +246,8 @@
 .cs-hero__cover {
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--color-glass);
+  border: 1px solid var(--color-glass-border);
   min-height: 180px;
   backdrop-filter: saturate(120%) blur(4px);
 }
@@ -827,7 +827,7 @@
   color: var(--color-text);
 }
 .cs-context__table tbody tr:hover td {
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--color-row-hover);
 }
 .cs-context__quote {
   margin: 0;
@@ -1248,7 +1248,7 @@
   transform: translate(18%, 10%) rotate(-15deg);
   transform-origin: bottom right;
   border-radius: var(--radius-sm);
-  box-shadow: 0 8px 24px 0 rgba(77, 74, 236, 0.1);
+  box-shadow: 0 8px 24px 0 var(--color-shadow);
 }
 .page-case-study .cs-decision__frame--tilt .cs-decision__img--a {
   transform: translate(28%, 10%) rotate(-15deg);
